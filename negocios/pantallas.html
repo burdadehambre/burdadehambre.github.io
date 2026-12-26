@@ -21,16 +21,27 @@
   <a class="t" href="general.html"><span class="i"><img src="comun/i3d/bento_box.png" alt=""></span>Menú Burda de hambre</a>
   <a class="t" href="registro.html"><span class="i"><img src="comun/i3d/writing_hand.png" alt=""></span>Registrar negocio</a>
   <a class="t" href="admin.html"><span class="i"><img src="comun/i3d/bookmark_tabs.png" alt=""></span>Mi administración</a>
+  <a class="t" href="../r/BurdaDeHambre.apk"><span class="i"><img src="icono-192.png" alt=""></span>App Burda de hambre (Android)</a>
 </div>
+<div class="card" style="margin-top:0"><b>📲 App de clientes «Burda de hambre»</b><br>
+  <span class="mini">Descarga directa (Android): <a href="../r/BurdaDeHambre.apk" style="color:#ffd23f">burdadehambre.github.io/r/BurdaDeHambre.apk</a>. La app abre la vitrina general con todos los negocios (en iPhone o computadora, la <a href="general.html" style="color:#ffd23f">vitrina web</a>). Carga en vivo: los cambios del menú llegan sin reinstalar.</span></div>
 <div class="h"><b>Afiliados</b></div>
 <div class="g">
   <a class="t" href="../referidos/"><span class="i"><img src="comun/i3d/money_bag.png" alt=""></span>Registro de afiliados</a>
   <a class="t" href="../referidos/panel.html"><span class="i"><img src="comun/i3d/credit_card.png" alt=""></span>Panel del afiliado</a>
   <a class="t" href="../referidos/admin.html"><span class="i"><img src="comun/i3d/bookmark_tabs.png" alt=""></span>Combos y pagos</a>
 </div>
+<div class="card"><b>🔗 Cómo funcionan ahora los referidos (sin códigos)</b>
+  <ol class="mini" style="margin:8px 0 0;padding-left:20px;line-height:1.45">
+    <li><b>El afiliado comparte su enlace</b> desde su panel (botón Compartir). Nadie reparte ni escribe códigos.</li>
+    <li><b>El cliente toca el enlace y la app se descarga de inmediato</b> en Android; en iPhone o computadora se abre la <a href="general.html" style="color:#ffd23f">vitrina general</a>.</li>
+    <li>La app abre la <b>vitrina general con todos los negocios</b> y ya viene del afiliado: el cliente <b>no ve ni escribe ningún código</b>, y queda guardado al entrar a cualquier negocio.</li>
+    <li>Ese cliente ve el <b>⭐ Combo Estrella de cada negocio a precio especial automáticamente</b>. Sin enlace de afiliado: precio normal y no aparece nada.</li>
+    <li>El pedido le suma al afiliado: <b>su % cuenta solo en el Combo Estrella</b>, y solo cuando el pedido se entrega.</li>
+  </ol></div>
 <div id="negs"><p class="mini">Cargando negocios…</p></div>
 </div>
-<script src="../referidos/comun.js?v4"></script>
+<script src="../referidos/comun.js?v5"></script>
 <script>
 const e=REF.esc, OCULTAR_MOTO_NEGOCIO=false /* 2026-12-25 23:43: el negocio vuelve a manejar SUS motorizados (true = ocultarlos otra vez) */, P=[["","Menú clientes",null],["panel/","Panel de control","clipboard"],["caja/","Caja","receipt"],["cocina/","Cocina","cook"],["tv/","Cocina TV","📺"],["motorizado/","Motorizado","moto"]].filter(p=>!(OCULTAR_MOTO_NEGOCIO&&p[0]=="motorizado/"));
 function ico(k,logo){ if(k===null) return logo?`<img src="${e(logo)}" alt="">`:"🍽️"; if(k=="📺") return "📺"; if(k=="moto") return `<img src="ico-delivery.webp" alt="">`; return `<img src="comun/i3d/${k}.png" alt="">`; }
