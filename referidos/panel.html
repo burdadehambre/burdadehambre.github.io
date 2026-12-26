@@ -56,7 +56,7 @@ function cargar(){ return REF.rpc("ref_mi_panel",{p_codigo:C,p_pin:P}).then(r=>{
   $("tot").textContent=REF.$(r.total.gana); $("totc").textContent=cb(r.total.combos);
   $("cob").textContent=REF.$(r.cobrado); $("cam").textContent=Number(r.en_camino)>0?"En camino: "+REF.$(r.en_camino):"";
   const est={entregado:"✅",pendiente:"⏳",cancelado:"❌"};
-  $("vtas").innerHTML=r.ventas.length?r.ventas.map(v=>`<tr class="est-${v.estado}"><td>${REF.esc(String(v.fecha).slice(5).split("-").reverse().join("/"))}</td><td>${est[v.estado]||""} ${REF.esc(v.cliente||"Cliente")}</td><td>${v.combos}</td><td>${REF.$(v.gana)}${v.cobrado?" 💰":""}</td></tr>`).join(""):`<tr><td colspan="4">Todavía no tienes ventas. ¡Comparte tu enlace!</td></tr>`;
+  $("vtas").innerHTML=r.ventas.length?r.ventas.map(v=>`<tr class="est-${v.estado}"><td>${REF.esc(String(v.fecha).slice(0,10))}</td><td>${est[v.estado]||""} ${REF.esc(v.cliente||"Cliente")}</td><td>${v.combos}</td><td>${REF.$(v.gana)}${v.cobrado?" 💰":""}</td></tr>`).join(""):`<tr><td colspan="4">Todavía no tienes ventas. ¡Comparte tu enlace!</td></tr>`;
   $("copiar").onclick=()=>REF.compartir(r.codigo,$("copiar")); REF.ponCodigo(r.codigo);
 }).catch(()=>{}); }
 $("login").onsubmit=e=>{ e.preventDefault(); $("err").textContent=""; C=$("cod").value.trim().toUpperCase(); P=$("pin").value.trim();
