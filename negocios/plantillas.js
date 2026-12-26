@@ -161,6 +161,63 @@
   }
   var PG = { fotos: "var(--q-bg)", lista: "var(--q-bg)", cuadricula: "var(--q-bg)", carrusel: "var(--q-bg)", minimalista: "var(--q-bg)", rapida: "var(--q-bg)", tienda: "var(--q-bg)", roja: "var(--q-bg)", luxury: "var(--q-bg)" };
   Object.keys(RP).forEach(function (k) { RP[k].pg = PG[k]; });
+  // ---- PANTALLAS INTERNAS (2026-12-26, fase 2): caja/, cocina/, motorizado/ (body.app) y tv/ (html.plt). Solo estilo.
+  //      Se conservan los colores con significado (verde = avanzar, rojo = rechazar/alerta, despacho naranja) y los tamaños grandes.
+  var HD = { fotos: ["var(--q-bg)", "#fff"], lista: ["var(--q-acm)", "#fff"], cuadricula: ["var(--q-acm)", "#fff"], carrusel: ["#1b1b1e", "#fff"], minimalista: ["var(--q-bg)", "#2a2622"],
+    rapida: ["var(--q-acm)", "#fff"], tienda: ["var(--q-hd)", "#fff"], roja: ["var(--q-rojo)", "#fff"], luxury: ["#0b0b0c", "var(--q-tx)"] };
+  var CLAROS = ["lista", "cuadricula", "minimalista", "tienda", "roja", "rapida"];
+  function recoInt(id) {
+    var p = RP[id]; if (!p) return "";
+    var v = QV[id] + ";" + Object.keys(p).map(function (k) { return "--r-" + k + ":" + p[k]; }).join(";") + ";--r-hd:" + HD[id][0] + ";--r-hdt:" + HD[id][1];
+    var cl = CLAROS.indexOf(id) >= 0, A = "html.pli body.app ", T = "html.pli.plt ";
+    var FT = "font-family:var(--r-bf)!important;font-weight:var(--r-bwt)!important;text-transform:var(--r-btt);letter-spacing:var(--r-bls);";
+    return "html.pl-" + id + "{" + v + "}\n" +
+      // ---- caja / cocina / motorizado ----
+      "html.pli body.app{background:var(--r-pg)!important;color:var(--r-tx)!important;font-family:var(--r-f)!important}\n" +
+      A + "header{background:var(--r-hd)!important;color:var(--r-hdt)!important;border-bottom:calc(var(--r-bw) + 1px) solid var(--r-ac)!important;box-shadow:0 4px 14px rgba(0,0,0,.18)!important}" + A + "header:after{display:none!important}\n" +
+      A + "header h1," + A + "header h1 *{color:var(--r-hdt)!important;font-family:var(--r-hf)!important;font-weight:var(--r-hw)!important;text-transform:var(--r-tt);letter-spacing:var(--r-ls);text-shadow:none!important}\n" +
+      A + ".marca{color:var(--r-hdt)!important;opacity:.9;font-family:var(--r-f)!important}" + A + ".marca img{object-fit:contain;background:#fff;box-shadow:none!important}\n" +
+      A + "header button{background:rgba(127,127,127,.16)!important;color:var(--r-hdt)!important;border:1px solid rgba(127,127,127,.4)!important;border-radius:var(--r-br)!important;box-shadow:none!important;font-family:var(--r-f)!important}\n" +
+      A + "#ventas," + A + "#estado{color:var(--r-hdt)!important;opacity:.95}\n" +
+      A + ".card," + A + ".mesa-cuadro," + A + ".mesa-detalle," + A + ".pos-caja," + A + ".ac-caja," + A + ".moto{background:var(--r-bg)!important;color:var(--r-tx)!important;border:var(--r-bw) solid var(--r-bd)!important;border-radius:var(--r-rb)!important;box-shadow:var(--r-xsh),0 8px 22px rgba(0,0,0,.12)!important}\n" +
+      A + ".card{border-left:8px solid var(--r-ac)!important}" + A + ".card.alerta{border-left-color:#e53935!important}" + A + ".card:before," + A + ".card:after{display:none!important}\n" +
+      A + ".card *{border-color:var(--r-bd)}\n" +
+      A + ".top b," + A + ".items," + A + ".moto-top b," + A + ".moto-fila summary{color:var(--r-tx)!important;font-family:var(--r-f)}" + A + ".top b{font-family:var(--r-hf)!important;font-weight:var(--r-hw)!important;text-transform:var(--r-tt);letter-spacing:var(--r-ls)}\n" +
+      A + ".top span:not(.num-ped)," + A + ".sub," + A + ".est," + A + ".moto-sub," + A + ".moto-vacio," + A + "#estado+*{color:var(--r-tx2)!important}\n" +
+      A + ".tot{color:var(--r-ac)!important;font-family:var(--r-f)!important}\n" +
+      (cl ? A + ".nota{background:#fff4cc!important;color:#4a3800!important}" + A + ".dir{background:#e8f1ff!important;color:#123a6b!important}" + A + ".dir a," + A + ".sub a{color:#0b57d0!important}" + A + ".dist{background:#e6f6ec!important;color:#14592f!important}\n" +
+        A + ".despacho:not(.desp-on)>b:first-child{color:#8a4b00!important}" + A + ".desp-pend{color:#6b4300!important}" + A + ".moto-cam{color:#b3261e!important}" + A + ".efe{background:#e6f6ec!important;color:#14592f!important;border-color:#8fd0a5!important}\n" : "") +
+      A + ".bts button," + A + ".desp-ok," + A + ".mesa-cerrar," + A + ".pos-big{border-radius:var(--r-br)!important;box-shadow:var(--r-bsh)!important;" + FT + "}\n" +
+      A + ".moto-top button," + A + ".moto-n," + A + ".num-ped," + A + ".pos-mini{background:var(--r-on)!important;color:var(--r-ont)!important;border:1px solid var(--r-onb)!important;border-radius:var(--r-br)!important;box-shadow:none!important}\n" +
+      "html.pli .capa{background:var(--r-ov)!important}\n" +
+      "html.pli .caja{background:var(--r-bg)!important;color:var(--r-tx)!important;border:var(--r-bw) solid var(--r-bd)!important;border-radius:var(--r-r)!important;box-shadow:var(--r-xsh),0 18px 50px rgba(0,0,0,.35)!important;font-family:var(--r-f)!important}\n" +
+      "html.pli .caja h2{color:var(--r-tx)!important;font-family:var(--r-hf)!important;font-weight:var(--r-hw)!important;text-transform:var(--r-tt);letter-spacing:var(--r-ls)}html.pli .caja p{color:var(--r-tx2)!important}\n" +
+      "html.pli #login-msg{color:var(--r-err)!important}\n" +
+      "html.pli .caja input{background:var(--r-in)!important;color:var(--r-tx)!important;border:var(--r-bw) solid var(--r-inb)!important;border-radius:var(--r-ri)!important}\n" +
+      "html.pli .caja button:not(.m-link):not(.mt-prueba-btn){background:var(--r-b1)!important;color:var(--r-b1t)!important;border:var(--r-bw) solid var(--r-b1b)!important;border-radius:var(--r-br)!important;box-shadow:var(--r-bsh)!important;animation:none!important;" + FT + "}\n" +
+      "html.pli .caja button.m-link{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--r-tx)!important;animation:none!important}html.pli .logo-login{object-fit:contain}\n" +
+      "html.pli body.app input:not([type=checkbox]):not([type=radio]),html.pli body.app select,html.pli body.app textarea{background:var(--r-in);color:var(--r-tx);border-color:var(--r-inb)}\n" +
+      A + ".moto-hoja{background:var(--r-bg)!important;color:var(--r-tx)!important;border:var(--r-bw) solid var(--r-bd);border-radius:var(--r-r)!important;font-family:var(--r-f)}" + A + ".moto-hoja p{color:var(--r-tx2)!important}" + A + ".moto-hoja h3{font-family:var(--r-hf);color:var(--r-tx)}\n" +
+      A + ".moto-hoja button{border-radius:var(--r-br)!important}\n" +
+      A + ".vacio{color:var(--r-tx2)!important}\n" +
+      // ---- TV de cocina (lejos: letra grande y contraste alto) ----
+      T + "body," + T + "{background:var(--r-pg)!important;color:var(--r-tx)!important;font-family:var(--r-f)!important}\n" +
+      T + "#top{background:var(--r-hd)!important;color:var(--r-hdt)!important;border-bottom:.5vh solid var(--r-ac)!important}" + T + "#top b{color:var(--r-hdt)!important;font-family:var(--r-hf);font-weight:var(--r-hw);text-transform:var(--r-tt)}" + T + "#top span{color:var(--r-hdt)!important}" + T + "#top img{object-fit:contain}\n" +
+      T + ".p{background:var(--r-bg)!important;color:var(--r-tx)!important;border:var(--r-bw) solid var(--r-bd);border-left:1.2vh solid var(--r-ac)!important;border-radius:var(--r-rb)!important;box-shadow:var(--r-xsh),0 1vh 3vh rgba(0,0,0,.35)!important}\n" +
+      T + ".p.nuevo{outline:.6vh solid var(--r-ac)!important}" + T + ".cli{color:var(--r-tx2)!important}" + T + ".pl+.pl{border-top-color:var(--r-bd)!important}\n" +
+      T + ".num," + T + ".pl i{background:var(--r-on)!important;color:var(--r-ont)!important;border:1px solid var(--r-onb);border-radius:var(--r-ri)!important}\n" +
+      T + ".capa{background:var(--r-pg)!important;color:var(--r-tx)!important}" + T + ".capa img{object-fit:contain}" + T + ".capa button{background:var(--r-b1)!important;color:var(--r-b1t)!important;border-radius:var(--r-br)!important;" + FT + "}\n" +
+      T + ".vacio{color:var(--r-tx)!important}\n";
+  }
+  window.LC_PL_INT = function (tv) {   // la llama cada pantalla interna después de config.js; clásica: nada
+    var L2 = window.LC || {}, pid = L2.PLANTILLA;
+    if (!RP[pid]) return false;
+    var H = document.documentElement; H.classList.add("pl", "pli", "pl-" + pid); if (tv) H.classList.add("plt");
+    prep(pid, L2.MARCA, H);
+    var s2 = document.createElement("style"); s2.id = "pl-estilo"; s2.textContent = recoInt(pid); document.head.appendChild(s2);
+    try { s2.sheet._tema = 1; } catch (e) {}
+    return true;
+  };
   // seguimiento.html: aplica la plantilla del negocio del pedido (ajustes.plantilla y color_fondo). Clásica: nada.
   window.LC_PL_SEG = function (aj) {
     aj = aj || {}; var pid = aj.plantilla;
@@ -174,7 +231,7 @@
   var L = window.LC || {}, id = L.PLANTILLA || "clasica";
   if (!LISTA.some(function (x) { return x[0] === id; }) || id === "clasica") return;
   var P = new URLSearchParams(location.search);
-  if (P.get("caja") == "1" || P.get("kiosco") == "1" || P.get("mesa")) return;   // solo la tienda del cliente
+  // 2026-12-26 (fase 2): kiosco, mesa y pedido por teléfono (caja=1) también llevan la plantilla (antes: solo la tienda del cliente)
   var H = document.documentElement; H.classList.add("pl", "pl-" + id); if (["lista", "cuadricula", "minimalista", "tienda", "roja"].indexOf(id) >= 0) H.classList.add("pl-claro");
   try { if (sessionStorage.getItem("bh_app") == "1" || (P.get("app") == "1" && /; wv\)/.test(navigator.userAgent))) H.classList.add("pl-app"); } catch (e) {}
 
