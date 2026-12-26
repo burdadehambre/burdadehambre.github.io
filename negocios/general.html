@@ -1,9 +1,11 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Burda de hambre · Pide en todos los negocios</title><meta name="theme-color" content="#140b06">
+<script>/* 2026-12-26 modo app (Android): el encabezado baja debajo de la barra de estado */(function(){try{var q=new URLSearchParams(location.search),C=window.Capacitor,n=C&&C.isNativePlatform&&C.isNativePlatform();if(n||(q.get("app")=="1"&&/; wv\)/.test(navigator.userAgent)))sessionStorage.setItem("bh_app","1");if(sessionStorage.getItem("bh_app")=="1")document.documentElement.classList.add("app");var S=C&&C.Plugins&&C.Plugins.SystemBars;if(S&&S.setStyle)S.setStyle({style:"DARK"}).catch(function(){});}catch(e){}})();</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#140b06;color:#fff7ea}
-header{position:sticky;top:0;z-index:5;background:#140b06;padding:0 0 10px;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+:root{--sb:env(safe-area-inset-top,0px)}html.app{--sb:max(28px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))}
+header{position:sticky;top:0;z-index:5;background:radial-gradient(130% 120% at 0% 0%,rgba(255,210,63,.14),transparent 55%),#140b06;padding:calc(var(--sb) + 10px) 0 10px;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 h1{margin:0 0 2px;font-size:1.55rem}.sub{opacity:.8;font-size:.92rem;margin:0 0 10px}
 #q{width:100%;padding:13px 14px;border-radius:14px;border:1px solid #5a3a22;background:#24140b;color:#fff;font:inherit;font-size:1.05rem}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -17,15 +19,16 @@ main{padding:8px 14px 40px}
 .n .tx{padding:26px 10px 10px}.n b{display:block;font-size:.95rem;line-height:1.2}
 .n .pr{margin-top:5px;font-size:.8rem;opacity:.85;line-height:1.25;max-height:2.5em;overflow:hidden}.n .pr i{font-style:normal;font-weight:900;color:var(--c,#ffd23f)}
 .vacio{text-align:center;opacity:.8;padding:40px 10px}
-#ban{position:relative;display:block;width:100%;height:clamp(96px,22vw,170px);background:#24140b;overflow:hidden}
+#ban{position:relative;display:block;margin:0 14px;height:clamp(150px,44vw,230px);background:#24140b;overflow:hidden;border-radius:16px;border:1px solid #4a2a16;box-shadow:0 8px 18px rgba(0,0,0,.5)}
 #ban img{width:100%;height:100%;object-fit:cover;object-position:center 80%;display:block}
-#ban .tit{position:absolute;left:14px;top:10px;margin:0;font-size:clamp(1.35rem,5.5vw,2.2rem);font-weight:900;color:#fff;letter-spacing:.3px;text-shadow:0 2px 0 rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.6);pointer-events:none;animation:titLuz 4s ease-in-out infinite}
-@keyframes titLuz{0%,100%{opacity:0;transform:translateY(6px) scale(.96);filter:blur(2px)}18%,72%{opacity:1;transform:none;filter:none}86%{opacity:0;transform:translateY(-4px) scale(1.02);filter:blur(2px)}}
-@media (prefers-reduced-motion:reduce){#ban .tit{animation:none}}
+#ban:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,11,6,.55) 0%,rgba(20,11,6,.15) 55%,transparent 75%),linear-gradient(90deg,rgba(20,11,6,.45),transparent 65%);pointer-events:none}
+#ban .marca{position:absolute;left:12px;top:8px;z-index:1;margin:0;line-height:0;pointer-events:none}
+#ban .marca img{width:auto;height:clamp(86px,25vw,140px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.55)) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+
 #q{display:block;width:calc(100% - 28px);margin:10px 14px 0}
 </style></head>
 <body>
-<header><a id="ban"><img id="banimg" src="banner-ejemplo.gif" alt=""><h1 class="tit">Burda de hambre</h1></a>
+<header><a id="ban"><img id="banimg" src="banner-ejemplo.gif" alt=""><h1 class="marca"><img src="logo-burda.svg?v2" alt="Burda de hambre" width="210" height="106"></h1></a>
 <input id="q" type="search" placeholder="Buscar negocio o comida: arepa, pizza…" autocomplete="off"><div id="tarifa" style="margin:8px 14px 0;font-size:.85rem;opacity:.85;display:none"></div></header>
 <main id="m"><div class="vacio">Cargando…</div></main>
 <script src="../referidos/comun.js?v5"></script>
