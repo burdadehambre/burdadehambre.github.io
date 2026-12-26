@@ -2,12 +2,12 @@
 <title>Burda de hambre</title><meta name="theme-color" content="#140b06"><meta name="robots" content="noindex">
 <style>html,body{margin:0;height:100%;background:#140b06}</style></head><body>
 <script>
-/* Entrada de la app Android "Burda de hambre" (2026-12-25). La app trae su referido escondido (&ref=);
-   se guarda en el teléfono (lc_ref) y se pasa a la vitrina sin dejarlo en la dirección. */
+/* Compatibilidad (2026-12-25): la app abre directo negocios/general.html?app=1&ref=CODIGO.
+   Si una app vieja abre /app/, se guarda el referido y se pasa a la vitrina general con el mismo ?ref=. */
 (function(){
-  var q=new URLSearchParams(location.search), r=String(q.get("ref")||"").toUpperCase().replace(/[^A-Z0-9]/g,""), ok=false;
-  try{ localStorage.setItem("lc_app","1"); if(r.length>=4&&r.length<=12){ localStorage.setItem("lc_ref",r); } ok=true; }catch(e){}
-  var dest="../negocios/general.html?app=1"+(!ok&&r?"&ref="+encodeURIComponent(r):"");
-  location.replace(dest);
+  var q=new URLSearchParams(location.search), r=String(q.get("ref")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!(r.length>=4&&r.length<=12)) r="";
+  try{ if(r) localStorage.setItem("lc_ref",r); }catch(e){}
+  location.replace("../negocios/general.html?app=1"+(r?"&ref="+encodeURIComponent(r):""));
 })();
 </script></body></html>
