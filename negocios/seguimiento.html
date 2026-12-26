@@ -19,9 +19,9 @@
 <script>/* 2026-12-26: misma plantilla que la tienda del negocio del pedido (ajustes.plantilla y color_fondo). Clásica: igual que siempre. */
 (function(){ const n=(new URLSearchParams(location.search).get("n")||"").toLowerCase().replace(/[^a-z0-9]/g,""); if(!n||!window.LC_PL_SEG) return;
  const pon=i=>{ try{ if(i&&i.ok) LC_PL_SEG(i.ajustes||{}); }catch(e){} };
- let i=null; try{ i=JSON.parse(sessionStorage.getItem("mt_info_"+n)||"null"); }catch(e){}
+ let i=null; try{ i=JSON.parse(sessionStorage.getItem("mt_info_"+n)||"null"); if(i&&!(Date.now()-(i._t||0)<30000)) i=null; }catch(e){} /* 2026-12-26: copia de máx. 30 s */
  if(i) return pon(i);
- REF.rpc("mt_info",{p_id:n}).then(j=>{ if(j&&j.ok) try{ sessionStorage.setItem("mt_info_"+n,JSON.stringify(j)); }catch(e){} pon(j); }).catch(()=>{});
+ REF.rpc("mt_info",{p_id:n}).then(j=>{ if(j&&j.ok) try{ j._t=Date.now(); sessionStorage.setItem("mt_info_"+n,JSON.stringify(j)); }catch(e){} pon(j); }).catch(()=>{});
 })();</script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

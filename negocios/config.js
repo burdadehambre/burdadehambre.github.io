@@ -8,12 +8,13 @@
   var info = null;
   if (n) {
     var k = "mt_info_" + n;
-    try { info = JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) {}
+    // 2026-12-26: la copia guardada solo vale 30 s (antes se usaba toda la sesión y la tienda no veía la plantilla/color nuevos).
+    try { info = JSON.parse(sessionStorage.getItem(k) || "null"); if (info && !(Date.now() - (info._t || 0) < 30000)) info = null; } catch (e) { info = null; }
     if (!info) try {
       var x = new XMLHttpRequest(); x.open("POST", SB + "/rest/v1/rpc/mt_info", false);
       x.setRequestHeader("apikey", ANON); x.setRequestHeader("Authorization", "Bearer " + ANON); x.setRequestHeader("Content-Type", "application/json");
       x.send(JSON.stringify({ p_id: n })); info = JSON.parse(x.responseText);
-      if (info && info.ok) sessionStorage.setItem(k, JSON.stringify(info));
+      if (info && info.ok) { info._t = Date.now(); sessionStorage.setItem(k, JSON.stringify(info)); }
     } catch (e) { info = null; }
   }
   var a = (info && info.ajustes) || {};
@@ -120,6 +121,46 @@
     if (a.logo) { logos(document.body); try { var l = document.querySelector("link[rel~=icon]"); if (l) l.href = a.logo; } catch (e) {} }
     if (document.body.classList.contains("menu")) TEMA.aplicar(a.color_fondo);   // solo la tienda pública
   }
+  // 2026-12-26: cambios del dueño al instante en la tienda abierta. Cada 25 s (y al volver al frente) se pide mt_info;
+  // si cambió (plantilla, color, logo, portada, nombre…) se recarga sola cuando el cliente no está en una ventana ni escribiendo.
+  // El carrito y los datos escritos se guardan antes (index.html: LC_GUARDAR) y vuelven al cargar.
+  function vigilar() {
+    if (!document.body.classList.contains("menu")) return;
+    try { if (window.top !== window) return; } catch (e) { return; }
+    var huella = function (i) { return JSON.stringify([i && i.nombre, i && i.estado, i && i.ajustes]); }, H0 = huella(info), pend = false, toque = 0, pidiendo = false;
+    ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (e) { window.addEventListener(e, function () { toque = Date.now(); }, { passive: true, capture: true }); });
+    function visible(id) { var e = document.getElementById(id); if (!e) return false; var c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden" && e.offsetParent !== null; }
+    function ocupado() {
+      var e = document.activeElement;
+      if (e && (e.tagName === "INPUT" || e.tagName === "TEXTAREA" || e.tagName === "SELECT" || e.isContentEditable)) return true;
+      if (document.getElementById("ficha")) return true;
+      var c = document.getElementById("carro"); if (c && c.classList.contains("open")) return true;
+      if (visible("nt-v") || visible("ap-v")) return true;
+      return Date.now() - toque < 2500;
+    }
+    function intentar() {
+      if (!pend || document.visibilityState !== "visible") return;
+      if (ocupado()) { setTimeout(intentar, 2000); return; }
+      pend = false;
+      try { if (window.LC_GUARDAR) window.LC_GUARDAR(); } catch (e) {}
+      location.reload();
+    }
+    function mirar() {
+      if (pend) return intentar();
+      if (document.visibilityState !== "visible" || pidiendo) return;
+      pidiendo = true;
+      fetch(SB + "/rest/v1/rpc/mt_info", { method: "POST", cache: "no-store", headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: n }) })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+          pidiendo = false; if (!j || !j.ok) return;
+          j._t = Date.now(); try { sessionStorage.setItem("mt_info_" + n, JSON.stringify(j)); } catch (e) {}
+          if (huella(j) !== H0) { pend = true; intentar(); }
+        }).catch(function () { pidiendo = false; });
+    }
+    setInterval(mirar, 25000);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { toque = 0; mirar(); } });
+    window.addEventListener("focus", mirar); window.addEventListener("online", mirar);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) mirar(); });
+  }
   document.addEventListener("DOMContentLoaded", function () {
     if (!n || !info || !info.ok) {
       document.body.innerHTML = '<div style="font-family:system-ui;padding:40px 20px;text-align:center;max-width:420px;margin:auto"><h2>Negocio no encontrado</h2><p>Abre el enlace que te dio el negocio (termina en <b>?n=codigo</b>).</p><p><a href="' + new URL("general.html", document.querySelector('script[src*="config.js"]').src).href + '">Ver Burda de hambre</a></p><p><a href="' + new URL("registro.html", document.querySelector('script[src*="config.js"]').src).href + '">¿Tienes un negocio? Regístralo aquí</a></p></div>';
@@ -129,7 +170,7 @@
       document.body.innerHTML = '<div style="font-family:system-ui;padding:40px 20px;text-align:center;max-width:420px;margin:auto"><h2>' + nom.replace(/</g, "&lt;") + '</h2><p>' + (info.estado === "pendiente" ? "Este negocio está esperando aprobación. Vuelve a intentarlo más tarde." : "Este negocio no está disponible por ahora.") + '</p></div>';
       destapar(); return;
     }
-    cambiar(document.body); marca(); destapar();
+    cambiar(document.body); marca(); destapar(); vigilar();
     try { new MutationObserver(function (m) { m.forEach(function (r) { if (r.type === "attributes") { logos(r.target); return; } r.addedNodes.forEach(function (x) { if (x.nodeType === 1) { cambiar(x); logos(x); } else if (x.nodeType === 3 && /Al[oó] ?Chinito/i.test(x.nodeValue)) x.nodeValue = x.nodeValue.replace(/Al[oó] ?Chinito/gi, nom); }); }); }).observe(document.body, { childList: true, subtree: true, attributes: !!a.logo, attributeFilter: a.logo ? ["src"] : undefined }); } catch (e) {}
   });
 })();

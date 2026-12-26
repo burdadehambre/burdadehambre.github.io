@@ -15,7 +15,8 @@ main{padding:8px 14px 40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .n{display:flex;flex-direction:column;background:#24140b;border:1px solid #4a2a16;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit}
 .n .f{position:relative;aspect-ratio:4/3;background:#3a2214 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2.4rem}
-.n .lg{position:absolute;left:8px;bottom:-22px;width:50px;height:50px;border-radius:50%;background:#24140b center/cover no-repeat;border:3px solid var(--c,#ffd23f);display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.n .lg{position:absolute;left:8px;bottom:-22px;width:50px;height:50px;border-radius:50%;background:#24140b;overflow:hidden;box-sizing:border-box;border:3px solid var(--c,#ffd23f);display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.n .lg.con{background:#f4f2ee}.n .lg img{display:block;width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box}/* 2026-12-26: logo completo, sin recortar ni deformar */
 .n .tx{padding:26px 10px 10px}.n b{display:block;font-size:.95rem;line-height:1.2}
 .n .pr{margin-top:5px;font-size:.8rem;opacity:.85;line-height:1.25;max-height:2.5em;overflow:hidden}.n .pr i{font-style:normal;font-weight:900;color:var(--c,#ffd23f)}
 .vacio{text-align:center;opacity:.8;padding:40px 10px}
@@ -41,7 +42,7 @@ try{ if(REFC.length>=4){ localStorage.setItem("lc_ref",REFC); REFC=""; Q.delete(
 const ESP={};
 let N=[], TXT="";
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const enlace=(n,p)=>"./?n="+encodeURIComponent(n)+"&via=general&v=9"+(p?"&p="+encodeURIComponent(p):"")+(REFC?"&ref="+encodeURIComponent(REFC):"");
+const enlace=(n,p)=>"./?n="+encodeURIComponent(n)+"&via=general&v=10"+(p?"&p="+encodeURIComponent(p):"")+(REFC?"&ref="+encodeURIComponent(REFC):"");
 const PROMO={};
 const precio=p=>{ const v=parseFloat(String(p||"").replace(",",".")); return v>0?"$"+v.toFixed(2):""; };
 function promo(g){ const P=(g.productos||[]).filter(p=>!p.agotado); const k=PROMO[g.id];
@@ -50,7 +51,7 @@ function pintar(){
   const t=norm(TXT);
   const L=N.filter(g=>!t||norm(g.nombre+" "+(g.productos||[]).map(p=>p.nombre+" "+p.cat).join(" ")).includes(t));
   $("m").innerHTML=L.length?`<div class="grid">`+L.map(g=>{ const c=/^#[0-9a-f]{6}$/i.test(g.color)?g.color:"#ffd23f", p=promo(g), u=x=>esc(x).replace(/'/g,"");
-    return `<a class="n" style="--c:${c}" href="${enlace(g.id)}"><div class="f" style="${p&&p.foto?`background-image:url('${u(p.foto)}')`:""}">${p&&p.foto?"":"🍽️"}<div class="lg" style="${g.logo?`background-image:url('${u(g.logo)}')`:""}">${g.logo?"":"🏪"}</div></div>
+    return `<a class="n" data-n="${esc(g.id)}" style="--c:${c}" href="${enlace(g.id)}"><div class="f" style="${p&&p.foto?`background-image:url('${u(p.foto)}')`:""}">${p&&p.foto?"":"🍽️"}<div class="lg${g.logo?" con":""}">${g.logo?`<img src="${esc(g.logo)}" alt="" loading="lazy">`:"🏪"}</div></div>
       <div class="tx"><b>${esc(g.nombre)}</b>${p?`<div class="pr">⭐ ${esc(p.nombre)} <i>${ESP[g.id]&&norm(p.nombre)==norm(PROMO[g.id])?`${precio(ESP[g.id])}</i> <s style="opacity:.6">${precio(p.precio)}</s><i>`:precio(p.precio)}</i></div>`:""}</div></a>`; }).join("")+`</div>`
     :`<div class="vacio">${N.length?"No encontramos eso. Prueba con otra palabra.":"Todavía no hay negocios activos."}</div>`;
 }
@@ -58,7 +59,17 @@ function pintar(){
 REF.rpc("mt_tarifa_general",{}).then(t=>{ if(!t||!t.ok) return; const d=x=>"$"+Number(x).toFixed(2).replace(".",","); $("tarifa").textContent="🛵 Delivery: "+d(t.base)+" hasta "+t.km_incluidos+" km · +"+d(t.por_km)+" por cada km extra"; $("tarifa").style.display="block"; }).catch(()=>{});
 REF.rpc("mt_banner",{}).then(b=>{ const a=$("ban"); if(b&&b.url){ $("banimg").src=b.url; if(b.link){ a.href=b.link; a.target="_blank"; a.rel="noopener"; } } }).catch(()=>{});
 $("q").oninput=e=>{ TXT=e.target.value; pintar(); };
-REF.rpc("mt_catalogo",{}).then(r=>{ N=Array.isArray(r)?r:[]; pintar();
-  N.forEach(g=>REF.rpc("ref_info",{p_empresa:g.id}).then(x=>{ if(x&&x.ok&&x.combo){ PROMO[g.id]=x.combo; pintar();
-    if(REFG) REF.rpc("ref_validar",{p_empresa:g.id,p_codigo:REFG}).then(v=>{ if(v&&v.ok){ ESP[g.id]=x.precio_codigo; pintar(); } }).catch(()=>{}); } }).catch(()=>{})); }).catch(()=>{ $("m").innerHTML='<div class="vacio">Sin conexión. Recarga la página.</div>'; });
+// 2026-12-26: la vitrina se pone al día sola (cada 25 s y al volver al frente) con los cambios de cada negocio (logo, color, productos).
+let HU="", PEND=false; const ref1={};
+const huN=g=>JSON.stringify(g);
+function cargar(ya){ if((!ya&&document.visibilityState!="visible")||PEND) return; PEND=true;
+  return REF.rpc("mt_catalogo",{}).then(r=>{ PEND=false; r=Array.isArray(r)?r:[]; const h=JSON.stringify(r); if(h===HU) return; const viejo={}; N.forEach(g=>viejo[g.id]=huN(g));
+    HU=h; N=r; N.forEach(g=>{ if(viejo[g.id]&&viejo[g.id]!==huN(g)) try{ sessionStorage.removeItem("mt_info_"+g.id); }catch(e){} }); pintar(); N.forEach(g=>{ if(!ref1[g.id]){ ref1[g.id]=1; promoDe(g); } }); },e=>{ PEND=false; throw e; }); }
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a.n[data-n]"); if(a) try{ sessionStorage.removeItem("mt_info_"+a.getAttribute("data-n")); }catch(x){} },true);
+setInterval(()=>{ const p=cargar(); p&&p.catch(()=>{}); },25000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState=="visible"){ const p=cargar(); p&&p.catch(()=>{}); } });
+addEventListener("pageshow",e=>{ if(e.persisted){ const p=cargar(); p&&p.catch(()=>{}); } });
+function promoDe(g){ REF.rpc("ref_info",{p_empresa:g.id}).then(x=>{ if(x&&x.ok&&x.combo){ PROMO[g.id]=x.combo; pintar();
+    if(REFG) REF.rpc("ref_validar",{p_empresa:g.id,p_codigo:REFG}).then(v=>{ if(v&&v.ok){ ESP[g.id]=x.precio_codigo; pintar(); } }).catch(()=>{}); } }).catch(()=>{}); }
+(cargar(1)||Promise.reject()).catch(()=>{ if(!N.length) $("m").innerHTML='<div class="vacio">Sin conexión. Recarga la página.</div>'; });
 </script></body></html>

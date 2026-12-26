@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icono-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v7"><link rel="manifest" href="app.webmanifest?v7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aló Chinito"><meta name="theme-color" content="#7a0d0d">
 <meta property="og:title" content="Alo Chinito · Delivery"><meta property="og:image" content="logo.png?v3">
-<script src="config.js?v17"></script><script src="plantillas.js?v3"></script><script>try{ if(new URLSearchParams(location.search).get("via")=="general"&&window.LC&&LC.N) sessionStorage.setItem("mt_via_"+LC.N,"1"); }catch(e){}</script><script src="comun/version.js?v2"></script><script src="comun/rt.js?v1"></script>
+<script src="config.js?v18"></script><script src="plantillas.js?v3"></script><script>try{ if(new URLSearchParams(location.search).get("via")=="general"&&window.LC&&LC.N) sessionStorage.setItem("mt_via_"+LC.N,"1"); const R0=new URLSearchParams(location.search).get("ref"); if(R0) sessionStorage.setItem("bh_ref",R0); }catch(e){}</script><script src="comun/version.js?v2"></script><script src="comun/rt.js?v1"></script>
 <title>Alo Chinito · Pedidos a domicilio</title>
 <style>
 :root{--cafe:#5a3825;--crema:#fff8ef;--dorado:#d99a3d;--verde:#25d366}
@@ -561,6 +561,12 @@ if(MESA){
 topLinks();
 // ===== CARRITO =====
 let carro={}; window.LC_OCUPADO=()=>Object.keys(carro).length>0; // con productos en el carrito no se recarga sola
+// 2026-12-26: si la tienda se recarga sola porque el dueño cambió su diseño (config.js), el carrito y lo escrito no se pierden.
+window.LC_GUARDAR=()=>{ try{ const d={}; document.querySelectorAll("#carro input[id],#carro textarea[id]").forEach(e=>{ if(e.type!="hidden"&&e.type!="file"&&e.type!="password"&&e.type!="radio"&&e.type!="checkbox"&&e.value) d[e.id]=e.value; });
+  sessionStorage.setItem("lc_carro_"+((window.LC&&LC.N)||""),JSON.stringify({t:Date.now(),c:carro,d})); }catch(e){} };
+function recuperarCarro(){ try{ const k="lc_carro_"+((window.LC&&LC.N)||""), g=JSON.parse(sessionStorage.getItem(k)||"null"); sessionStorage.removeItem(k); if(!g||Date.now()-g.t>600000) return;
+  for(const x in (g.c||{})){ if(g.c[x]>0&&productos.some(p=>p.nombre==x&&p.ok)) carro[x]=g.c[x]; }
+  for(const i in (g.d||{})){ const e=document.getElementById(i); if(e&&!e.value) e.value=g.d[i]; } }catch(e){} }
 const n = v => parseFloat(String(v).replace(",","."))||0;
 const m$=x=>"$"+Number(x||0).toFixed(2).replace(/\.00$/,"");
 function desglose(sub,env,tot,km){ return env?`<div class="desg"><div><span>🍽️ Productos</span><b>${m$(sub)}</b></div><div><span>🛵 Delivery${km?" ("+Number(km).toFixed(1)+" km)":""}</span><b>${m$(env)}</b></div><div class="dt"><span>Total</span><b>${m$(tot)}</b></div></div>`:"Total: "+m$(tot); }
@@ -987,7 +993,7 @@ API = (window.LC&&/^https:\/\/(script\.google\.com|[a-z0-9]+\.supabase\.co)\//.t
    pintarTasa(); topLinks();
    productos=r.productos.filter(p=>!/^prueba$/i.test(p.cat||"")).map(p=>({nombre:p.nombre,desc:p.desc||"",precio:p.precio||"",cat:p.cat||"",foto:p.foto||"",ok:p.ok&&!p.agotado,agot:!!p.agotado}));
    setTimeout(()=>{ try{ const pp=new URLSearchParams(location.search).get("p"); if(pp&&!window._pAbierto&&productos.find(x=>x.nombre==pp&&x.ok)){ window._pAbierto=1; abrirFicha(pp); } }catch(e){} },500);
-   pintarCarro();
+   recuperarCarro(); pintarCarro();
    document.getElementById("estado").remove();pintar();
    cargarDisp(); setInterval(cargarDisp,60000);
    if(r.faqs&&r.faqs.length){ faqs=r.faqs; opciones(); }
@@ -1128,5 +1134,24 @@ $$("ap-sh").onclick=async()=>{
 </script>
 <script src="../referidos/comun.js?v5"></script><script src="referido.js?v3"></script>
 
+<script>/* 2026-12-26: botón «← Vitrina» (vuelve a la vitrina general; conserva ?app=1 y ?ref=). No en caja/kiosco/mesa. */
+(function(){
+const P=new URLSearchParams(location.search); if(P.get("caja")=="1"||P.get("kiosco")=="1"||P.get("mesa")) return;
+try{ if(window.top!==window) return; }catch(e){ return; }
+const hero=document.querySelector("header.hero"); if(!hero) return;
+let app=P.get("app")=="1", ref=P.get("ref")||""; try{ if(sessionStorage.getItem("bh_app")=="1") app=true; if(!ref) ref=sessionStorage.getItem("bh_ref")||""; }catch(e){}
+const u=new URL("general.html",location.href); if(app) u.searchParams.set("app","1"); if(ref) u.searchParams.set("ref",ref);
+const st=document.createElement("style"); st.textContent=`#bh-vit{position:absolute;top:10px;left:10px;z-index:41;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;font:700 .8rem/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#bh-vit:active{transform:scale(.96)}
+html.pl-lista body.menu #bh-vit,html.pl-tienda body.menu #bh-vit{position:relative;top:auto;left:auto;order:-1;flex:none;box-shadow:none;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);padding:5px 9px;font-size:.74rem}
+html.bh-vit:not(.pl) body.menu .hero-logo{top:calc(50% + 21px)!important;max-height:calc(100% - 58px)!important;object-fit:contain}
+html.pl-minimalista body.menu #bh-vit{background:#fff;color:#2b2824;border-color:#e3ddd3;box-shadow:none}
+html.pl-luxury body.menu #bh-vit{background:rgba(0,0,0,.45);color:#e9d8b4;border-color:rgba(201,164,92,.6);font-family:inherit;font-weight:600;letter-spacing:.03em;box-shadow:none}
+html.pl-rapida.bh-vit body.menu .hero{padding-top:46px!important}html.pl-rapida.bh-vit body.menu .hero:before{height:128px!important}html.pl-rapida.bh-vit body.menu #ap-bar{top:8px!important;right:10px!important}html.pl-rapida body.menu #bh-vit{background:#111;color:#ffd21f;border:2px solid #111;box-shadow:2px 2px 0 rgba(0,0,0,.25)}`;
+document.head.appendChild(st);
+if(getComputedStyle(hero).position=="static") hero.style.position="relative";
+const a=document.createElement("a"); a.id="bh-vit"; a.href=u.pathname+u.search; a.textContent="← Vitrina"; a.setAttribute("aria-label","Volver a la vitrina");
+hero.insertBefore(a,hero.firstChild); document.documentElement.classList.add("bh-vit");
+})();</script>
 </body>
 </html>
