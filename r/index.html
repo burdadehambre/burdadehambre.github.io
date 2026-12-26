@@ -1,0 +1,43 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Burda de hambre · Pide comida a domicilio</title>
+<meta name="description" content="Descarga la app Burda de hambre y pide en tus negocios favoritos.">
+<meta property="og:title" content="Burda de hambre">
+<meta property="og:description" content="Descarga la app y pide comida rica a domicilio.">
+<meta property="og:image" content="https://burdadehambre.github.io/negocios/icono-512.png">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#140b06">
+<link rel="icon" href="../negocios/icono-192.png">
+<style>body{margin:0;min-height:100vh;background:#140b06;color:#fff7ea;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
+.c{padding:28px 22px;max-width:380px}img{width:120px;height:120px;border-radius:28px}h1{margin:14px 0 6px;font-size:1.6rem}p{opacity:.85;margin:0 0 18px;line-height:1.4}
+a.b{display:block;margin:0 0 12px;padding:16px;border-radius:16px;background:#ffd23f;color:#3a0507;font-weight:900;font-size:1.1rem;text-decoration:none}
+a.s{color:#ffd23f;font-weight:700}small{display:block;opacity:.7;margin-top:14px;line-height:1.4}#pasos{display:none}</style></head>
+<body><div class="c"><img src="../negocios/icono-512.png" alt=""><h1>Burda de hambre</h1>
+<p id="t">Abriendo…</p>
+<div id="pasos"><a class="b" id="bajar" href="#">📲 Descargar la app</a>
+<small>Cuando termine la descarga, toca el archivo y luego <b>Instalar</b>. Si el teléfono pregunta, permite instalar apps de esta fuente.</small>
+<p style="margin-top:18px"><a class="s" id="web" href="../negocios/general.html">Prefiero ver el menú en la web</a></p></div>
+</div>
+<script>
+/* Enlace de cada referido (2026-12-25): /r/?c=CODIGO (opcional &n=NEGOCIO).
+   Android: descarga de inmediato el APK que trae su referido escondido (/r/CODIGO.apk).
+   iPhone / computadora (o si ese APK aún no existe): abre la vitrina web con el referido guardado. */
+(function(){
+  var q=new URLSearchParams(location.search);
+  var c=String(q.get("c")||q.get("ref")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!(c.length>=4&&c.length<=12)) c="";
+  var n=String(q.get("n")||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  var guardado=false; try{ if(c){ localStorage.setItem("lc_ref",c); } guardado=true; }catch(e){}
+  var extra=(!guardado&&c)?"ref="+encodeURIComponent(c):"";
+  var web=n?"../negocios/?n="+encodeURIComponent(n)+(extra?"&"+extra:""):"../negocios/general.html"+(extra?"?"+extra:"");
+  document.getElementById("web").href=web;
+  // Quitar el código de la barra de direcciones
+  try{ history.replaceState(null,"",location.pathname); }catch(e){}
+  var android=/Android/i.test(navigator.userAgent);
+  if(!android){ location.replace(web); return; }
+  var apk=c?c+".apk":"BurdaDeHambre.apk";
+  function bajar(){ location.href=apk; }
+  function listo(){ document.getElementById("t").textContent="Tu descarga empezó. Instala la app y pide desde ahí."; document.getElementById("pasos").style.display="block"; document.getElementById("bajar").href=apk; document.getElementById("bajar").onclick=function(e){ e.preventDefault(); bajar(); }; bajar(); }
+  if(!c){ listo(); return; }
+  fetch(apk,{method:"HEAD",cache:"no-store"}).then(function(r){ if(r.ok) listo(); else location.replace(web); }).catch(function(){ location.replace(web); });
+})();
+</script></body></html>
