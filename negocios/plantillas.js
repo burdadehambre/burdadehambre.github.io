@@ -498,8 +498,10 @@ ${X}#carro-bar:after{background:var(--q-ama);color:#27140c;border-radius:999px;p
 html.pl-luxury{--q-bg:var(--pl-fd,#0f0f10);--q-oro:#c9a45c;--q-oro2:#e6cf9a;--q-tx:#ece6da}
 ${X}{background:var(--q-bg)!important;color:var(--q-tx);font-family:Montserrat,sans-serif;font-weight:400}
 ${X}#tasa-bar{background:transparent!important;color:var(--q-oro2)!important;border:0!important;border-bottom:1px solid rgba(201,164,92,.35)!important;box-shadow:none!important;font-weight:500!important;letter-spacing:.04em}
-${X}.hero{flex-direction:column!important;align-items:center!important;text-align:center!important;padding:56px 24px 0!important;gap:0!important}
-${X}.hero .hero-fondo{order:5;flex:0 0 auto;width:100%;height:190px;margin-top:28px;outline:1px solid var(--q-oro);outline-offset:6px}
+${X}.hero{flex-direction:column!important;align-items:center!important;text-align:center!important;padding:62px 24px 34px!important;gap:0!important;min-height:300px!important}
+${X}.hero:before,${X}.hero:after{display:none!important}
+${X}.hero .hero-fondo{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;inset:0 0 0 0!important;width:auto!important;height:auto!important;margin:0!important;order:0;flex:none!important;outline:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:0!important;pointer-events:none;filter:brightness(.5) saturate(.92)!important;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 42%,rgba(0,0,0,.55) 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 42%,rgba(0,0,0,.55) 72%,transparent 100%)}
+${X}.hero h1,${X}.hero p#lema,${X}.hero .tag{text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)!important}${X}.hero .tag{background:rgba(0,0,0,.35)}
 ${X}.hero .hero-logo{width:78px!important;height:78px!important;box-shadow:0 0 0 1px var(--q-oro),0 0 0 6px var(--q-bg),0 0 0 7px rgba(201,164,92,.5);background:#fff}
 ${X}.hero .hero-in{flex:none;width:100%;display:flex;flex-direction:column;align-items:center}${X}.hero .tag{order:3}
 ${X}.hero h1{font-family:"Cormorant Garamond",Georgia,serif!important;font-weight:500!important;font-size:2.35rem!important;line-height:1.05!important;margin-top:18px;color:var(--q-tx)!important;letter-spacing:.01em!important}
