@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icono-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v7"><link rel="manifest" href="app.webmanifest?v7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aló Chinito"><meta name="theme-color" content="#7a0d0d">
 <meta property="og:title" content="Alo Chinito · Delivery"><meta property="og:image" content="logo.png?v3">
-<script src="config.js?v17"></script><script src="plantillas.js?v1"></script><script>try{ if(new URLSearchParams(location.search).get("via")=="general"&&window.LC&&LC.N) sessionStorage.setItem("mt_via_"+LC.N,"1"); }catch(e){}</script><script src="comun/version.js?v2"></script><script src="comun/rt.js?v1"></script>
+<script src="config.js?v17"></script><script src="plantillas.js?v2"></script><script>try{ if(new URLSearchParams(location.search).get("via")=="general"&&window.LC&&LC.N) sessionStorage.setItem("mt_via_"+LC.N,"1"); }catch(e){}</script><script src="comun/version.js?v2"></script><script src="comun/rt.js?v1"></script>
 <title>Alo Chinito · Pedidos a domicilio</title>
 <style>
 :root{--cafe:#5a3825;--crema:#fff8ef;--dorado:#d99a3d;--verde:#25d366}
@@ -372,6 +372,8 @@ footer{font-size:.72rem;padding:14px 10px 110px;opacity:.75}
 #neg-cerrado .nc-m{font-size:1.15rem;font-weight:700;color:#ffd23f;margin-top:6px}
 #neg-cerrado .nc-s{font-size:.95rem;margin-top:6px;opacity:.9}
 body.neg-cerrado #carro-bar{filter:grayscale(1);opacity:.75}
+/* Logo sin deformar ni recortar (2026-12-26): siempre en su proporción */
+img.hero-logo,#ap-v img,#nt-v img,.kio-caja img{object-fit:contain}
 body.neg-cerrado .card .btn,body.neg-cerrado #fi-ok,body.neg-cerrado #enviar{background:#777!important;color:#fff!important}
 </style>
 </head>

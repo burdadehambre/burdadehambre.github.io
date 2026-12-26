@@ -7,7 +7,7 @@
   function base() { return location.origin + location.pathname.replace(/panel\/.*$/, ""); }
   // 2026-12-26 (2): portada más liviana: WebP (JPEG si el navegador no hace WebP), ancho máximo 1280 px, calidad 0,80;
   // si pasa de ~200 KB baja la calidad hasta 0,70 y después el tamaño (nunca menos de 960 px de ancho, para que se vea nítida en el teléfono).
-  // El logo sigue en PNG 512 (lado mayor).
+  // El logo: ver logoListo (512 px lado mayor, sin agrandar, transparencia).
   function achicar(fl, max, tipo, cb, tope) {
     var im = new Image(); im.onload = function () {
       var k = tope ? Math.min(1, max / im.width) : Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"), x = c.getContext("2d");
@@ -21,6 +21,19 @@
         while (d.length * .75 > tope && c.width > 960) { k = Math.max(960 / im.width, k * .9); dibuja(k); d = c.toDataURL(t, q); }
       } else d = c.toDataURL(tipo, .85);
       cb(d, im.width, im.height); URL.revokeObjectURL(im.src);
+    }; im.src = URL.createObjectURL(fl);
+  }
+  // 2026-12-26 (3): logo nítido y sin deformar: 512 px por el lado mayor (nunca se agranda), misma proporción,
+  // transparencia conservada (PNG o WebP, el más liviano), calidad 0,9; tope ~150 KB (baja calidad WebP hasta 0,8 y luego el tamaño, piso 384 px).
+  function logoListo(fl, cb) {
+    var im = new Image(); im.onload = function () {
+      var W = im.width, Hh = im.height, k = Math.min(1, 512 / Math.max(W, Hh)), c = document.createElement("canvas"), x = c.getContext("2d"), TOPE = 150 * 1024;
+      function dibuja(kk) { c.width = Math.max(1, Math.round(W * kk)); c.height = Math.max(1, Math.round(Hh * kk)); x.clearRect(0, 0, c.width, c.height); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height); }
+      function mejor(q) { var p = c.toDataURL("image/png"), w = c.toDataURL("image/webp", q); return /^data:image\/webp/.test(w) && w.length < p.length ? w : p; }
+      dibuja(k); var q = .9, d = mejor(q);
+      while (d.length * .75 > TOPE && q > .805) { q = Math.round((q - .05) * 100) / 100; d = mejor(q); }
+      while (d.length * .75 > TOPE && Math.max(c.width, c.height) > 384) { k = Math.max(384 / Math.max(W, Hh), k * .9); dibuja(k); d = mejor(q); }
+      cb(d, W, Hh); URL.revokeObjectURL(im.src);
     }; im.src = URL.createObjectURL(fl);
   }
   // Paletas del fondo de la tienda ("" = vinotinto de siempre)
@@ -64,6 +77,7 @@
       L.map(function (x) { return '<div class="neg-l"><a href="' + x[1] + '" target="_blank">' + x[0] + '</a><button type="button" data-cp="' + e(x[1]) + '">Copiar</button></div>'; }).join("") + '</div>' +
       '<div class="neg-c"><h3>🎨 Tu marca</h3>' +
       '<label>Logo</label><div class="neg-img"><img id="ng-lv" src="' + e(a.logo || "../logo.png") + '" alt=""><label class="neg-b">📷 Cambiar logo<input id="ng-l" type="file" accept="image/*" hidden></label></div>' +
+      '<div id="ng-lav" style="font-size:.82rem;color:#fde68a;margin:4px 0 0"></div>' +
       '<label>Fondo de la portada del menú</label><div class="neg-img"><img id="ng-fv" src="' + e(a.fondo || "data:image/gif;base64,R0lGODlhAQABAAAAACw=") + '" alt="" style="width:120px;height:70px;border-radius:10px"><label class="neg-b">🖼️ Cambiar fondo<input id="ng-f" type="file" accept="image/*" hidden></label></div>' +
       '<div id="ng-fm" class="gris" style="font-size:.8rem;margin-top:6px">Usa una foto horizontal de al menos 1200 px de ancho para que no se vea pixelada.</div>' +
       '<label>Color principal</label><div class="neg-img"><input id="ng-c" type="color" value="' + e(a.color || "#ffd23f") + '" style="width:70px;height:46px;padding:2px;border-radius:10px"><button type="button" id="ng-cq" class="neg-b">Quitar color</button></div>' +
@@ -73,7 +87,7 @@
       '<p class="gris" style="margin:6px 0 0;font-size:.8rem">Si eliges un color muy claro lo oscurecemos un poco para que el texto se lea bien.</p>' +
       '<label>Diseño de tu tienda</label><div id="ng-pls" class="neg-pls">' + PLS.map(function (x, i) { return '<button type="button" data-p="' + x[0] + '"><img src="plantillas/' + x[0] + '.jpg?v1" alt="" loading="lazy"><span>' + (i + 1) + ' · ' + x[1] + '</span></button>'; }).join("") + '</div>' +
       '<div class="neg-img" style="margin-top:10px;flex-wrap:wrap"><button type="button" id="ng-plv" class="neg-b">👀 Vista previa con tu menú</button><b id="ng-pln" style="font-size:.85rem;color:#ffe9b0"></b></div>' +
-      '<p class="gris" style="margin:6px 0 0;font-size:.8rem">Las miniaturas son de un menú de ejemplo. Tus productos, precios, carrito y pedidos funcionan igual en todos los diseños.</p></div>' +
+      '<p class="gris" style="margin:6px 0 0;font-size:.8rem">Elige cómo quieres que se vea tu menú digital. El diseño se aplica en toda la compra de tus clientes: menú, carrito, pago y seguimiento del pedido. Toca «Vista previa» para verlo con tu menú.</p></div>' +
       '<div class="neg-c"><h3>📍 Local y delivery</h3>' +
       '<label>Ubicación del local (desde aquí se mide el delivery)</label><div class="neg-img"><input id="ng-u" value="' + e(a.local || "") + '" placeholder="Toca el botón estando en el local"><button type="button" id="ng-g" class="neg-b">📍 Estoy aquí</button></div>' +
       '<label>Pago al motorizado por km ($)</label><input id="ng-k" inputmode="decimal" value="' + e(a.km_moto != null ? a.km_moto : "0.30") + '"></div>' +
@@ -81,7 +95,7 @@
       [["pagomovil", "Pago Móvil"], ["binance", "Binance"], ["efectivo", "Efectivo"]].map(function (x) { return '<label class="neg-ch"><input type="checkbox" value="' + x[0] + '"' + (pg.indexOf(x[0]) >= 0 ? " checked" : "") + '> ' + x[1] + '</label>'; }).join("") + '</div>' +
       '<button id="ng-ok" class="neg-ok">💾 Guardar cambios</button><div id="ng-m" class="aviso-m"></div>';
     v.querySelectorAll("[data-cp]").forEach(function (bt) { bt.onclick = function () { var t = bt.dataset.cp; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { bt.textContent = "✅"; setTimeout(function () { bt.textContent = "Copiar"; }, 1500); }).catch(function () { prompt("Copia:", t); }); }; });
-    document.getElementById("ng-l").onchange = function (ev) { var f = ev.target.files[0]; if (f) achicar(f, 512, "image/png", function (d) { LOGO = d; document.getElementById("ng-lv").src = d; }); };
+    document.getElementById("ng-l").onchange = function (ev) { var f = ev.target.files[0]; if (f) logoListo(f, function (d, w, h) { LOGO = d; document.getElementById("ng-lv").src = d; var av = document.getElementById("ng-lav"); if (av) av.textContent = Math.max(w, h) < 256 ? "⚠️ Tu logo es pequeño (" + w + "×" + h + " px) y puede verse borroso. Si puedes, sube uno más grande (512 px o más)." : ""; }); };
     document.getElementById("ng-f").onchange = function (ev) { var f = ev.target.files[0]; if (f) achicar(f, 1280, "image/jpeg", function (d, w, h) { FONDO = d; document.getElementById("ng-fv").src = d;
       var fm = document.getElementById("ng-fm"); if (fm) { fm.style.color = Math.max(w, h) < 1000 ? "#fcd34d" : ""; fm.textContent = Math.max(w, h) < 1000 ? "⚠️ Esta foto es pequeña (" + w + "×" + h + " px): en la tienda se verá pixelada. Mejor una de al menos 1200 px de ancho." : "✅ Foto lista (" + Math.round(d.length * .75 / 1024) + " KB). Toca Guardar cambios."; } }, 200000); };
     CFONDO = /^#[0-9a-f]{6}$/i.test(a.color_fondo || "") ? a.color_fondo.toLowerCase() : "";
@@ -122,7 +136,7 @@
   st.textContent = ".neg-c{background:rgba(255,255,255,.06);border:1px solid rgba(255,210,63,.35);border-radius:16px;padding:14px;margin:0 0 12px}.neg-c h3{margin:0 0 6px;color:#ffd23f;font-size:1.1rem}" +
     ".neg-c label{display:block;font-size:.8rem;font-weight:700;opacity:.8;margin:12px 0 6px;text-transform:uppercase}.neg-c input:not([type=checkbox]):not([type=color]){width:100%;padding:12px;border-radius:12px;border:1px solid #555;background:rgba(0,0,0,.35);color:#fff;font:inherit}" +
     ".neg-l{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1)}.neg-l a{color:#ffd23f;font-weight:800}.neg-l button,.neg-b{flex:none;border:1px solid #ffd23f;background:transparent;color:#ffd23f;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;text-transform:none!important;margin:0!important;font-size:.9rem!important;opacity:1!important}" +
-    ".neg-img{display:flex;align-items:center;gap:12px}.neg-img img{width:70px;height:70px;object-fit:cover;border-radius:50%;background:#222}.neg-img input{flex:1}" +
+    ".neg-img{display:flex;align-items:center;gap:12px}.neg-img img{width:70px;height:70px;object-fit:contain;border-radius:12px;background:#222}.neg-img input{flex:1}" +
     ".neg-ch{display:flex!important;align-items:center;gap:10px;text-transform:none!important;font-size:1rem!important;opacity:1!important}.neg-ch input{width:22px;height:22px}" +
     ".neg-pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.neg-pal button,.neg-pp{display:flex!important;flex-direction:column;align-items:center;gap:4px;background:transparent;border:2px solid transparent;border-radius:12px;padding:6px 2px;color:#fff;font:inherit;font-size:.72rem!important;cursor:pointer;margin:0!important;text-transform:none!important;opacity:1!important;position:relative}" +
     ".neg-pal i,.neg-pp i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.35);font-style:normal;font-size:1.2rem;background:conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935)}" +
