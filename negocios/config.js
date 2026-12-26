@@ -44,20 +44,76 @@
       document.title = document.title.replace(/Al[oó] ?Chinito/gi, nom);
     } catch (e) {}
   }
+  // Color de fondo de la tienda (2026-12-26): el dueño lo elige en Panel → Mi negocio (ajustes.color_fondo, #rrggbb; vacío = vinotinto).
+  // Cada tono vinotinto de la plantilla se pasa al color elegido (mismo matiz, luz proporcional) y se oscurece si hace falta
+  // para que el texto blanco y dorado se lea (luminancia máxima 0,10 → contraste con blanco ≥ 7:1).
+  var TEMA = (function () {
+    var BASE_S = 0.8, BASE_L = 0.2;   // #5c0a0c, el vinotinto de la plantilla
+    function hx(h) { h = String(h || "").replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+    function aHsl(r, g, b) { r /= 255; g /= 255; b /= 255; var M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, h = 0, s = 0, d = M - m;
+      if (d) { s = l > 0.5 ? d / (2 - M - m) : d / (M + m); h = M === r ? (g - b) / d + (g < b ? 6 : 0) : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s, l]; }
+    function aRgb(h, s, l) { function f(n) { var k = (n + h / 30) % 12, a2 = s * Math.min(l, 1 - l); return Math.round(255 * (l - a2 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); } return [f(0), f(8), f(4)]; }
+    function lum(c) { var v = c.map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+    function hex(c) { return "#" + c.map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
+    function valido(c) { return /^#[0-9a-f]{6}$/i.test(c || "") && c.toLowerCase() !== "#5c0a0c"; }
+    function hacer(destino) {
+      var t = aHsl.apply(null, hx(destino)), H = t[0], S = t[1], L = Math.max(0.04, Math.min(t[2], 0.45));
+      return function (r, g, b) {   // devuelve [r,g,b] nuevo o null si ese color no es un tono vinotinto
+        var o = aHsl(r, g, b); if (!((o[0] <= 14 || o[0] >= 340) && o[1] >= 0.3 && o[2] <= 0.42 && o[2] >= 0.03)) return null;
+        var s = Math.min(1, S * o[1] / BASE_S), l = Math.min(0.42, o[2] * L / BASE_L), c = aRgb(H, s, l);
+        while (lum(c) > 0.10 && l > 0.02) { l -= 0.01; c = aRgb(H, s, l); }
+        return c;
+      };
+    }
+    function texto(v, f) {   // cambia #rrggbb, #rgb y rgb()/rgba() dentro de un valor CSS
+      return String(v).replace(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi, function (m0, h) { if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; var c = hx(h), n2 = f(c[0], c[1], c[2]); return n2 ? hex(n2) : m0; })
+        .replace(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(,\s*[\d.]+\s*)?\)/gi, function (m0, r, g, b, al) { var n2 = f(+r, +g, +b); return n2 ? (al ? "rgba(" + n2.join(", ") + al + ")" : "rgb(" + n2.join(", ") + ")") : m0; });
+    }
+    function reglas(L, f) { for (var i = 0; i < L.length; i++) { var R = L[i];
+      if (R.style) for (var j = R.style.length - 1; j >= 0; j--) { var p = R.style[j], v = R.style.getPropertyValue(p); if (/#|rgb/i.test(v)) { var nv = texto(v, f); if (nv !== v) R.style.setProperty(p, nv, R.style.getPropertyPriority(p)); } }
+      if (R.cssRules) reglas(R.cssRules, f); } }
+    function hoja(sh, f) { try { if (sh && !sh._tema) { reglas(sh.cssRules, f); sh._tema = 1; } } catch (e) {} }
+    function estilo(el, f) { var v = el.getAttribute && el.getAttribute("style"); if (v && /#|rgb/i.test(v)) { var nv = texto(v, f); if (nv !== v) el.setAttribute("style", nv); } }
+    function aplicar(destino) {
+      if (!valido(destino)) return;
+      var f = hacer(destino);
+      [].forEach.call(document.styleSheets, function (sh) { hoja(sh, f); });
+      document.querySelectorAll("link[rel=stylesheet]").forEach(function (l) { l.addEventListener("load", function () { hoja(l.sheet, f); }); });
+      document.querySelectorAll("[style]").forEach(function (el) { estilo(el, f); });
+      try { var mc = document.querySelector("meta[name=theme-color]"); if (mc) mc.content = texto(mc.content, f); } catch (e) {}
+      try { new MutationObserver(function (m) { m.forEach(function (r) { r.addedNodes.forEach(function (x) { if (x.nodeType !== 1) return;
+        if (x.tagName === "STYLE" || x.tagName === "LINK") { if (x.sheet) hoja(x.sheet, f); x.addEventListener && x.addEventListener("load", function () { hoja(x.sheet, f); }); }
+        estilo(x, f); if (x.querySelectorAll) x.querySelectorAll("[style]").forEach(function (y) { estilo(y, f); }); }); }); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+    }
+    // Color de muestra (para el panel): cómo queda un tono de la plantilla con el color elegido.
+    function muestra(destino, tono) { if (!valido(destino)) return tono; var c = hx(tono), n2 = hacer(destino)(c[0], c[1], c[2]); return n2 ? hex(n2) : tono; }
+    // Color de acento (bordes, botón de categoría activo, raya bajo los títulos, números de pasos) cuando hay color de fondo:
+    // mismo matiz del fondo, vivo y claro (luminancia ≥ 0,22 y contraste ≥ 3:1 con el fondo). Fondo sin matiz (negro, gris) → null (queda el color principal).
+    function acento(destino) {
+      if (!valido(destino)) return null;
+      var t = aHsl.apply(null, hx(destino)); if (t[1] < 0.12) return null;
+      var fb = hx(muestra(destino, "#5c0a0c")), meta = Math.max(0.22, 3 * (lum(fb) + 0.05) - 0.05), s = Math.max(0.75, t[1]), l = 0.45, c = aRgb(t[0], s, l);
+      while (lum(c) < meta && l < 0.8) { l += 0.01; c = aRgb(t[0], s, l); }
+      return hex(c);
+    }
+    return { aplicar: aplicar, muestra: muestra, valido: valido, acento: acento };
+  })();
+  window.LC_TEMA = TEMA;
   // Marca propia del negocio: logo, fondo de portada y color (se ponen en Panel de control → Mi negocio).
   var RE_LOGO = /(^|\/)(logo(-mesa)?\.png|icono-(192|512)\.png|chinito3d[^\/]*\.webp|apple-touch-icon\.png)(\?|$)/;
   function logos(raiz) { if (!a.logo) return; try { (raiz.querySelectorAll ? raiz.querySelectorAll("img") : []).forEach(function (im) { if (RE_LOGO.test(im.getAttribute("src") || "")) im.src = a.logo; }); if (raiz.tagName === "IMG" && RE_LOGO.test(raiz.getAttribute("src") || "")) raiz.src = a.logo; } catch (e) {} }
   function marca() {
-    var css = "";
+    var css = "", ac = document.body.classList.contains("menu") && a.color ? TEMA.acento(a.color_fondo) : null;   // con color de fondo, el acento sigue al fondo
     if (a.color && /^#[0-9a-f]{6}$/i.test(a.color)) {
-      var c = a.color;
+      var c = ac || a.color;
       css += ":root{--oro:linear-gradient(110deg," + c + " 0%," + c + " 100%)!important;--dorado:" + c + "!important;--oro2:" + c + "!important;--borde-oro:" + c + "!important;--g-oro:linear-gradient(180deg," + c + "," + c + ")!important}";
     }
-    if (!a.fondo) { var c2 = /^#[0-9a-f]{6}$/i.test(a.color || "") ? a.color : "#7a0a0e"; css += ".hero-vid{display:none!important}.hero-fondo{display:block!important;filter:none!important;inset:0!important;background:radial-gradient(circle at 30% 20%," + c2 + ",#140b06 75%)!important}"; }
+    if (!a.fondo) { var c2 = ac || (/^#[0-9a-f]{6}$/i.test(a.color || "") ? a.color : "#7a0a0e"); css += ".hero-vid{display:none!important}.hero-fondo{display:block!important;filter:none!important;inset:0!important;background:radial-gradient(circle at 30% 20%," + c2 + ",#140b06 75%)!important}"; }
     if (a.fondo) css += ".hero-vid{display:none!important}.hero-fondo{display:block!important;filter:none!important;inset:0!important;background:url('" + String(a.fondo).replace(/'/g, "") + "') center/cover!important}";
     if (css) { var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); }
     try { document.querySelectorAll("video").forEach(function (v) { if (/portada/.test(v.getAttribute("src") || "")) { v.removeAttribute("poster"); if (!a.fondo) { v.pause(); v.removeAttribute("src"); v.load(); } } }); } catch (e) {}
     if (a.logo) { logos(document.body); try { var l = document.querySelector("link[rel~=icon]"); if (l) l.href = a.logo; } catch (e) {} }
+    if (document.body.classList.contains("menu")) TEMA.aplicar(a.color_fondo);   // solo la tienda pública
   }
   document.addEventListener("DOMContentLoaded", function () {
     if (!n || !info || !info.ok) {

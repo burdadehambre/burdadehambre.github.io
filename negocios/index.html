@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icono-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v7"><link rel="manifest" href="app.webmanifest?v7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aló Chinito"><meta name="theme-color" content="#7a0d0d">
 <meta property="og:title" content="Alo Chinito · Delivery"><meta property="og:image" content="logo.png?v3">
-<script src="config.js?v15"></script><script>try{ if(new URLSearchParams(location.search).get("via")=="general"&&window.LC&&LC.N) sessionStorage.setItem("mt_via_"+LC.N,"1"); }catch(e){}</script><script src="comun/version.js?v2"></script><script src="comun/rt.js?v1"></script>
+<script src="config.js?v16"></script><script>try{ if(new URLSearchParams(location.search).get("via")=="general"&&window.LC&&LC.N) sessionStorage.setItem("mt_via_"+LC.N,"1"); }catch(e){}</script><script src="comun/version.js?v2"></script><script src="comun/rt.js?v1"></script>
 <title>Alo Chinito · Pedidos a domicilio</title>
 <style>
 :root{--cafe:#5a3825;--crema:#fff8ef;--dorado:#d99a3d;--verde:#25d366}
@@ -391,7 +391,7 @@ body.neg-cerrado .card .btn,body.neg-cerrado #fi-ok,body.neg-cerrado #enviar{bac
   <div id="estado">Cargando productos…</div>
   <div class="grid" id="grid"></div>
 
-  <details class="sobre"><summary><span class="so-ic">🥡</span><span class="so-tx"><b>Sobre nosotros</b><small>Horario, contacto y atención al cliente</small></span><span class="so-fl">▾</span></summary>
+  <details class="sobre"><summary><span class="so-ic">ℹ️</span><span class="so-tx"><b>Sobre nosotros</b><small>Horario, contacto y atención al cliente</small></span><span class="so-fl">▾</span></summary>
   <ol class="steps" id="pasos">
     <li>Toca “Agregar” en lo que quieras.</li>
     <li>Abre tu pedido abajo, escribe tus datos y toca “Enviar pedido”.</li>
@@ -614,7 +614,7 @@ function verDatosPago(){ if(!PAGO||PAGO.efectivo||DPAGO[PAGO.id]!==undefined||!A
   fetch(API+"?app=lochinito&accion=pagover&m="+encodeURIComponent(id)).then(r=>r.json()).then(r=>{ DPAGO[id]=(r&&r.ok&&r.datos)?String(r.datos):""; }).catch(()=>{ DPAGO[id]=""; }).then(()=>{ if(PAGO&&PAGO.id==id) pintarDatosPago(); }); }
 function clavePago(n){const t=String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");return t||"PAGO";}
 setTimeout(pintarPagos,0);
-function textoWA(q,num){return "🥡 *Pedido Alo Chinito*"+(num?" N.º "+num:"")+"\n\n"+q.pedido+(q._env?"\n🛵 Delivery: $"+q._env:"")+"\n\n*Total: $"+q.total.replace(/\.00$/,"")+"*"+(bsDe(q.total)?" (≈ "+bsDe(q.total)+")":"")+
+function textoWA(q,num){return "🛍️ *Pedido Alo Chinito*"+(num?" N.º "+num:"")+"\n\n"+q.pedido+(q._env?"\n🛵 Delivery: $"+q._env:"")+"\n\n*Total: $"+q.total.replace(/\.00$/,"")+"*"+(bsDe(q.total)?" (≈ "+bsDe(q.total)+")":"")+
   "\n\n👤 "+q.cliente+" · "+q.tel+"\n📍 https://maps.google.com/?q="+String(GPS||"").replace(/\s/g,"")+(q._ref?" ("+q._ref+")":"")+"\n💳 "+(q._pago||"")+(q._nota?"\n📝 "+q._nota:"");}
 
 // ===== Pago DESPUÉS del pedido: los datos salen del servidor solo para un pedido de delivery abierto =====
@@ -731,7 +731,7 @@ function pintarSeguimiento(estado){
   const PS=(!MESA&&SG.pago)?[["pago","💳","Paga"],...PASOS]:PASOS;
   if(PS!==PASOS&&!SG.refOk&&estado=="nuevo") estado="pago";
   const i=Math.max(0,PS.findIndex(p=>p[0]==estado)), fin=estado=="entregado";
-  box.innerHTML=`<div class="sg-top"><b>🥡</b><span class="sg-num">N.º ${esc(String(SG.num||"…"))}</span></div>
+  box.innerHTML=`<div class="sg-top"><b>🛍️</b><span class="sg-num">N.º ${esc(String(SG.num||"…"))}</span></div>
    <div class="sg-mapa">`+PS.map((p,j)=>`<div class="sg-n ${j<i||fin?"hecho":j==i?"ahora":""}"><span>${j<i||fin?"✓":p[1]}</span><small>${p[2]}</small></div>`).join('<i class="sg-l"></i>')+`</div>`+
    `<div class="sg-info">${SG.items.map(esc).join("<br>")}${SG.env?desglose(Number(SG.total)-Number(SG.env),SG.env,SG.total,SG.km):`<br><b>$${SG.total}</b>`}${bsDe(SG.total)?` <small>≈ ${bsDe(SG.total)}</small>`:""}</div>`+repCaja();
 }
@@ -905,11 +905,13 @@ function cargarDisp(){ return; /* sin almacén: solo cuenta Visible/Oculto del p
 function enCarro(n){ return carro[n]||0; }
 
 const esExtra=p=>/adicional|extra/i.test(p.cat||"");
+// Ícono por categoría para productos sin foto (2026-12-26; antes salía 🍚 de la plantilla)
+const icoCat=p=>{ const t=String((p.cat||"")+" "+(p.nombre||"")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); return /bebida|refresco|jugo|batido|cafe|te\b|agua|malta|cerveza|soda|limonada|merengada/.test(t)?"🥤":/postre|dulce|torta|helado|quesillo/.test(t)?"🍰":/arepa|empanada|pastel/.test(t)?"🫓":/pizza/.test(t)?"🍕":/hamburguesa|burger/.test(t)?"🍔":/perro|hot ?dog/.test(t)?"🌭":/pollo/.test(t)?"🍗":"🍽️"; };
 function pintar(){
   const g=document.getElementById("grid"), V=productos.filter(p=>!esExtra(p)); // adicionales solo dentro de la ficha (usuario 24-dic)
   g.innerHTML=V.filter(p=>filtro=="Todos"||p.cat==filtro).map(p=>`
     <div class="card ${p.ok?"":"agotado"}" data-ver="${esc(p.nombre)}">
-      ${/^https?:|^data:image|\.(jpe?g|png|webp)(\?|$)/i.test(p.foto)?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`:`<div class="emo" aria-hidden="true">${esc(p.foto||"🍚")}</div>`}
+      ${/^https?:|^data:image|\.(jpe?g|png|webp)(\?|$)/i.test(p.foto)?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`:`<div class="emo" aria-hidden="true">${esc(p.foto||icoCat(p))}</div>`}
       ${p.ok?(p.disp>0?`<span class="badge disp-b">🍱 ${p.disp} disponible${p.disp>1?"s":""}</span>`:`<span class="badge disp-b">✓ Disponible</span>`):`<span class="badge agot-b">✕ Agotado</span>`}<div class="b"><h3>${esc(p.nombre)}</h3><p>${esc(p.desc)}</p>
       <div class="price">$${esc(p.precio)}</div>${bsDe(n(p.precio))?`<div class="bs">≈ ${bsDe(n(p.precio))}</div>`:""}
       <button class="btn">${p.ok?(negCerrado()?"👀 Ver":"➕ Agregar"):"Agotado"}</button></div>
@@ -924,7 +926,7 @@ function pintar(){
 function abrirFicha(k){
   const p=productos.find(x=>x.nombre==k); if(!p) return;
   const EX=productos.filter(x=>x.ok&&esExtra(x)&&x.nombre!==p.nombre); let cant=1; const sel={};
-  const foto=/^https?:|^data:image|\.(jpe?g|png|webp)(\?|$)/i.test(p.foto)?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}">`:`<div class="fi-emo">${esc(p.foto||"🍚")}</div>`;
+  const foto=/^https?:|^data:image|\.(jpe?g|png|webp)(\?|$)/i.test(p.foto)?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}">`:`<div class="fi-emo">${esc(p.foto||icoCat(p))}</div>`;
   const f=document.createElement("div"); f.id="ficha";
   f.innerHTML=`<div class="fi-hoja"><button class="atras fi-at" aria-label="Atrás">‹ Atrás</button><button class="fi-x" aria-label="Cerrar">×</button><div class="fi-foto">${foto}</div>
    <div class="fi-b"><h3>${esc(p.nombre)}</h3><p>${esc(p.desc)}</p><div class="fi-pr">$${esc(p.precio)}${bsDe(n(p.precio))?` <small>≈ ${bsDe(n(p.precio))}</small>`:""}</div>
@@ -1106,7 +1108,7 @@ function qrCanvas(){ const q=qrcode(0,"H"); q.addData(ENL); q.make(); const n=q.
   for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) x.fillRect((k+m)*esc,(r+m)*esc,esc,esc);
   x.fillStyle="#7a0d0d"; x.font="bold 46px sans-serif"; x.textAlign="center"; x.fillText("Aló Chinito",W/2,W+60); x.fillStyle="#444"; x.font="30px sans-serif"; x.fillText("Escanea y pide desde tu teléfono",W/2,W+110);
   return new Promise(ok=>{ const im=new Image(); im.onload=()=>{ const s=W*0.24, p=(W-s)/2; x.fillStyle="#fff"; x.beginPath(); x.arc(W/2,W/2,s/2+10,0,7); x.fill(); x.save(); x.beginPath(); x.arc(W/2,W/2,s/2,0,7); x.clip(); x.drawImage(im,p,p,s,s); x.restore(); ok(c); }; im.onerror=()=>ok(c); im.src="icono-512.png"; }); }
-const TXT="🥡 Pide en Aló Chinito desde tu teléfono. Descarga la app aquí: "+ENL;
+const TXT="🛍️ Pide en Aló Chinito desde tu teléfono. Descarga la app aquí: "+ENL;
 $$("ap-sh").onclick=async()=>{
   const v=ven(`<h3>Comparte la app</h3><p>Que tus amigos escaneen el código o les mandas el enlace.</p><div id="ap-qr">Creando código…</div>
    <a class="b wa" href="https://wa.me/?text=${encodeURIComponent(TXT)}" target="_blank" rel="noopener">WhatsApp</a>

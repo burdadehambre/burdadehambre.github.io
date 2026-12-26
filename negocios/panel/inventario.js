@@ -857,7 +857,7 @@ window.__AC={D:()=>D,pintar,platos,costoPlato,desglose,ganancia,filaVenta,costoU
 /* ---------- Menú: el dueño agrega, edita, oculta y borra productos ---------- */
 let MNC="Todos";
 const fotoSrc=f=>!f?"":/^(https?:|data:image)/i.test(f)?f:/\.(jpe?g|png|webp)(\?|$)/i.test(f)?"../"+f:"";
-const fotoHtml=f=>{ const u=fotoSrc(f); return u?`<img src="${esc(u)}" alt="" loading="lazy">`:esc(f||"🍚"); };
+const fotoHtml=f=>{ const u=fotoSrc(f); return u?`<img src="${esc(u)}" alt="" loading="lazy">`:esc(f||"🍽️"); };
 function pintarMen(){
   const P=(D.productos||[]).filter(p=>p.cat!="PRUEBA");
   const cats=[...new Set(P.map(p=>p.cat||"Menú"))];
