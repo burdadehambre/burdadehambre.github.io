@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Burda de hambre</string>
+    <string name="title_activity_main">Burda de hambre</string>
+    <string name="package_name">com.burdadehambre.cliente</string>
+    <string name="custom_url_scheme">com.burdadehambre.cliente</string>
+</resources>

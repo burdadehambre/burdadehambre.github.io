@@ -1,0 +1,12 @@
+{
+  "name": "burdadehambre-cliente",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Android de clientes de Burda de hambre (Capacitor)",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  }
+}

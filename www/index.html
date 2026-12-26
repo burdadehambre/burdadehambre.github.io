@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Burda de hambre</title><script>
+fetch("ref.txt").then(function(r){return r.text();}).catch(function(){return "";}).then(function(t){
+ var c=String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);
+ location.replace("https://burdadehambre.github.io/app/?app=1"+(c?"&ref="+c:""));});
+</script>
