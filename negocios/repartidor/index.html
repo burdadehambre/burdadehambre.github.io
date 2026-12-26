@@ -14,6 +14,13 @@
 .ped{border-left:5px solid #ffd23f}.ped h3{margin:0 0 4px}.dato{margin:4px 0}.mapa{height:240px;border-radius:14px;margin-top:10px}
 .cdg{letter-spacing:.3em;text-align:center;font-size:1.6rem;font-weight:900}
 .perm{border-left:5px solid #ff8a3d}.perm .fila2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.perm .fila2 .btn{width:auto;margin:0;padding:8px 12px;flex:none}
+.gan{border-left:5px solid #2e9b3a}.gan .tot{font-size:2.4rem;font-weight:900;color:#9be29b;line-height:1.1;margin:4px 0}
+.gan .nav{display:flex;align-items:center;justify-content:space-between;gap:8px}.gan .nav button{width:44px;height:44px;border-radius:50%;border:1px solid #5a3a22;background:#24140b;color:#fff7ea;font-size:1.3rem;cursor:pointer}
+.gan .nav button:disabled{opacity:.3}.barras{display:flex;align-items:flex-end;gap:6px;height:130px;margin:12px 0 4px}
+.barras div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.7rem}
+.barras i{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:#2e9b3a}.barras i.hoy{background:#ffd23f}
+.barras span{margin-top:4px;opacity:.8}.barras em{font-style:normal;font-size:.68rem;margin-bottom:2px;opacity:.9}
+.gl{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #3a2214}.gl b{color:#9be29b;white-space:nowrap}
 .mini a{margin-right:10px}.prev{max-width:100%;border-radius:10px;margin-top:6px;display:none}
 </style></head>
 <body><div id="barra" class="barra"></div><div class="w">
@@ -42,11 +49,24 @@
 <div id="panel" style="display:none">
   <div class="card sw"><div><b id="p-nom"></b><div class="mini" id="p-est">Desconectado</div></div><button class="tg" id="tg" aria-label="Conectado"></button></div>
   <div class="grid"><div class="k"><small>Entregas por cobrar</small><b id="p-ent">0</b></div><div class="k"><small>Ganancia por cobrar</small><b id="p-gan">$0</b></div></div>
+  <div class="card gan" id="g-res" role="button" tabindex="0" style="cursor:pointer"><small>📊 Mis ganancias · esta semana</small><div class="tot" id="g-sem">$0.00</div>
+   <div class="mini" id="g-sub">0 deliverys · 0 km extra</div><div class="mini">Toca para ver el detalle por día ›</div></div>
   <div id="permisos"></div>
   <div id="activa"></div>
   <h2 id="t-disp" style="display:none">Pedidos disponibles</h2><div id="disp"></div>
   <p class="mini" id="nota-pantalla">Deja esta pantalla abierta mientras repartes: si se apaga, el cliente deja de verte en el mapa.</p>
   <button class="btn sec" id="salir">Salir</button>
+</div>
+<div id="ganancias" style="display:none">
+  <button type="button" class="btn sec" id="g-volver">‹ Volver</button>
+  <div class="card gan"><div class="nav"><button type="button" id="g-ant" aria-label="Semana anterior">‹</button>
+   <div style="text-align:center;flex:1"><small id="g-tit">Esta semana</small><div class="mini" id="g-rango"></div></div>
+   <button type="button" id="g-sig" aria-label="Semana siguiente">›</button></div>
+   <div style="text-align:center"><small>Ganaste</small><div class="tot" id="g-tot">$0.00</div></div>
+   <div class="barras" id="g-bar"></div>
+   <div class="grid"><div class="k"><small>Deliverys</small><b id="g-n">0</b></div><div class="k"><small>Km extra</small><b id="g-kx">0</b></div></div>
+   <p class="mini" id="g-km" style="text-align:center"></p></div>
+  <h2>Deliverys de la semana</h2><div class="card" id="g-lista"></div>
 </div>
 </div>
 <script src="sb.js?v1"></script>
@@ -63,8 +83,10 @@ if(APP){BG=plug("BackgroundGeolocation");NHTTP=plug("CapacitorHttp");NREP=plug("
 // 2026-12-25: si algo falla en la app, mostrarlo en la barra en vez de recargar la página
 window.addEventListener("error",ev=>{try{barra("⚠️ "+(ev.message||"Error"),"mala");}catch(e){}});
 function barra(t,c){const b=$("barra"); b.textContent=t||""; b.className="barra "+(t?c:"");}
-function ver(x){["f-entrar","f-reg","panel"].forEach(i=>$(i).style.display=i==x?"block":"none");}
-$("ir-reg").onclick=()=>ver("f-reg"); $("ir-entrar").onclick=()=>ver("f-entrar");
+function ver(x){["f-entrar","f-reg","panel","ganancias"].forEach(i=>$(i).style.display=i==x?"block":"none");}
+$("ir-reg").onclick=()=>ver("f-reg");
+$("g-res").onclick=()=>verGanancias(0);$("g-volver").onclick=()=>{ver("panel");firma="";if(ULT)pintar(ULT);};
+$("g-ant").onclick=()=>verGanancias(GW+1);$("g-sig").onclick=()=>verGanancias(GW-1); $("ir-entrar").onclick=()=>ver("f-entrar");
 // Foto reducida (~60 KB)
 function reducir(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{let w=im.width,h=im.height,m=1100;if(w>m||h>m){const k=m/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k);}
  const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);let q=.7,d=c.toDataURL("image/jpeg",q);while(d.length>85000&&q>.3){q-=.1;d=c.toDataURL("image/jpeg",q);}URL.revokeObjectURL(u);ok(d);};im.onerror=no;im.src=u;});}
@@ -103,13 +125,28 @@ function ciclo(){if(!T||enCurso)return;enCurso=true;
  .catch(()=>{enCurso=false;falla++;barra("📶 Sin señal. Sigue tu camino: tu ubicación se enviará al volver la señal","mala");});}
 function maps(a,o){return "https://www.google.com/maps/dir/?api=1&destination="+a+","+o+"&travelmode=driving";}
 let firma="";
+// 2026-12-25: Mis ganancias (solo lo que gana el repartidor). Semana lunes–domingo, hora de Venezuela.
+const DIAS=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"]; let GW=0;
+function kmTxt(k){return (Math.round(Number(k||0)*10)/10).toFixed(1).replace(/\.0$/,"");}
+function verGanancias(w){GW=Math.max(0,w);ver("ganancias");$("g-tot").textContent="…";
+ REF.rpc("rep_ganancias",{p_token:T,p_semana:GW}).then(g=>{if(!g||!g.ok){if(g&&g.error=="SESION"){ver("f-entrar");return;}alert((g&&g.error)||"Error");return;}
+  $("g-tit").textContent=GW==0?"Esta semana":GW==1?"Semana pasada":"Hace "+GW+" semanas";
+  const f=x=>{const m=String(x).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(+m[3])+"/"+(+m[2]):x;};$("g-rango").textContent="Lun "+f(g.desde)+" – Dom "+f(g.hasta);
+  $("g-tot").textContent="$"+Number(g.ganancia).toFixed(2);$("g-n").textContent=g.entregas;$("g-kx").textContent=kmTxt(g.km_extra);
+  $("g-km").textContent="Km totales: "+kmTxt(g.km)+" km · los km extra son los que pasan de los primeros km incluidos en cada delivery";
+  const mx=Math.max(0.01,...g.dias.map(d=>+d.ganancia)), hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/Caracas"});
+  $("g-bar").innerHTML=g.dias.map((d,i)=>`<div><em>${+d.ganancia>0?"$"+Number(d.ganancia).toFixed(2):""}</em><i class="${d.dia==hoy?"hoy":""}" style="height:${Math.round(+d.ganancia/mx*100)}%"></i><span>${DIAS[i]}</span></div>`).join("");
+  $("g-lista").innerHTML=g.lista.length?g.lista.map(x=>`<div class="gl"><div><b style="color:inherit">${esc(x.negocio)}</b> · N.º ${esc(x.num)}<div class="mini">${esc(x.fecha)} · ${kmTxt(x.km)} km</div></div><b>Ganas $${Number(x.ganas).toFixed(2)}</b></div>`).join(""):'<div class="mini">No hiciste deliverys esta semana.</div>';
+  $("g-sig").disabled=GW==0;$("g-ant").disabled=!g.hay_antes;
+ }).catch(()=>{$("g-tot").textContent="Sin señal";});}
 function pintar(r){$("p-nom").textContent=r.nombre;$("p-ent").textContent=r.por_cobrar.entregas;$("p-gan").textContent="$"+Number(r.por_cobrar.ganancia).toFixed(2);
+ if(r.semana){$("g-sem").textContent="$"+Number(r.semana.ganancia).toFixed(2);$("g-sub").textContent=r.semana.entregas+(r.semana.entregas==1?" delivery":" deliverys")+" · "+kmTxt(r.semana.km_extra)+" km extra";}
  const a=r.activas[0], f=JSON.stringify([a&&[a.id,a.estado_entrega,a.estado_pedido],r.disponibles.map(d=>d.pedido+d.estado)]);
  if(a&&POS&&mapa){mover();}
  if(f===firma)return; firma=f;
  if(a){const ret=a.estado_entrega=="tomado";
   $("activa").innerHTML=`<div class="card ped"><h3>${ret?"🏪 Ve a retirar":"🛵 Llévalo al cliente"} · N.º ${esc(a.num)}</h3>
-   <div class="dato"><b>${esc(a.nombre)}</b></div><div class="dato mini">${esc(a.detalle)}</div>
+   <div class="dato"><b>${esc(a.nombre)}</b></div><div class="dato mini">${esc(a.detalle)}</div><div class="dato">Ganas <b>$${Number(a.ganas).toFixed(2)}</b>${a.km!=null?" · "+esc(a.km)+" km de entrega":""}</div>
    ${ret?`<div class="dato">Estado en el negocio: <b>${esc(a.estado_pedido)}</b>${a.estado_pedido!="listo"?" (espera a que esté listo)":""}</div>
      <a class="btn sec" target="_blank" data-nav="${esc(a.local_lat)},${esc(a.local_lng)}" href="${maps(a.local_lat,a.local_lng)}">🧭 Cómo llegar al negocio${APP?" (Google Maps)":""}</a>
      <button class="btn" data-p="retire" ${a.estado_pedido!="listo"?"disabled":""}>📦 Ya retiré el pedido</button>
@@ -125,7 +162,7 @@ function pintar(r){$("p-nom").textContent=r.nombre;$("p-ent").textContent=r.por_
  } else { $("activa").innerHTML=""; mapa=null; }
  $("t-disp").style.display=!a&&ON?"block":"none";
  $("disp").innerHTML=!a&&ON?(r.disponibles.length?r.disponibles.map(d=>`<div class="card ped"><h3>${esc(d.nombre)} · N.º ${esc(d.num)}</h3>
-   <div class="dato mini">${esc(d.detalle)}</div><div class="dato">Ganas <b>$${Number(d.monto).toFixed(2)}</b> · ${d.km_hasta!=null?d.km_hasta+" km hasta el negocio · ":""}${d.km_entrega} km de entrega · ${d.estado=="listo"?"✅ listo":"👨‍🍳 en cocina"}</div>
+   <div class="dato mini">${esc(d.detalle)}</div><div class="dato">Ganas <b>$${Number(d.ganas).toFixed(2)}</b> · ${d.km_hasta!=null?d.km_hasta+" km hasta el negocio · ":""}${d.km_entrega} km de entrega · ${d.estado=="listo"?"✅ listo":"👨‍🍳 en cocina"}</div>
    <button class="btn" data-n="${esc(d.negocio)}" data-i="${esc(d.pedido)}">Tomar pedido</button></div>`).join(""):'<div class="card mini">No hay pedidos por ahora. Te sonará cuando llegue uno.</div>'):"";
  $("disp").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{b.disabled=true;verificarDueno("Confirma que eres tú para tomar el pedido").then(ok=>{if(!ok){b.disabled=false;return;}REF.rpc("rep_tomar",{p_token:T,p_negocio:b.dataset.n,p_pedido:b.dataset.i}).then(x=>{if(!x||!x.ok)alert((x&&x.error)||"Error");firma="";ciclo();}).catch(()=>{b.disabled=false;alert("Sin señal, intenta de nuevo");});});});
  if(!a&&ON&&r.disponibles.length&&window._nPrev!==r.disponibles.length&&(window._nPrev||0)<r.disponibles.length)sonar(); window._nPrev=r.disponibles.length;

@@ -26,7 +26,7 @@ main{padding:8px 14px 40px}
 </style></head>
 <body>
 <header><a id="ban"><img id="banimg" src="banner-ejemplo.gif" alt=""><h1 class="tit">Burda de hambre</h1></a>
-<input id="q" type="search" placeholder="Buscar negocio o comida: arepa, pizza…" autocomplete="off"></header>
+<input id="q" type="search" placeholder="Buscar negocio o comida: arepa, pizza…" autocomplete="off"><div id="tarifa" style="margin:8px 14px 0;font-size:.85rem;opacity:.85;display:none"></div></header>
 <main id="m"><div class="vacio">Cargando…</div></main>
 <script src="../referidos/comun.js?v1"></script>
 <script>
@@ -34,7 +34,7 @@ const $=id=>document.getElementById(id), esc=REF.esc;
 const Q=new URLSearchParams(location.search), REFC=(Q.get("ref")||"").replace(/[^A-Za-z0-9]/g,"").slice(0,20);
 let N=[], TXT="";
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const enlace=(n,p)=>"./?n="+encodeURIComponent(n)+"&via=general&v=8"+(p?"&p="+encodeURIComponent(p):"")+(REFC?"&ref="+encodeURIComponent(REFC):"");
+const enlace=(n,p)=>"./?n="+encodeURIComponent(n)+"&via=general&v=9"+(p?"&p="+encodeURIComponent(p):"")+(REFC?"&ref="+encodeURIComponent(REFC):"");
 const PROMO={};
 const precio=p=>{ const v=parseFloat(String(p||"").replace(",",".")); return v>0?"$"+v.toFixed(2):""; };
 function promo(g){ const P=(g.productos||[]).filter(p=>!p.agotado); const k=PROMO[g.id];
@@ -47,6 +47,8 @@ function pintar(){
       <div class="tx"><b>${esc(g.nombre)}</b>${p?`<div class="pr">⭐ ${esc(p.nombre)} <i>${precio(p.precio)}</i></div>`:""}</div></a>`; }).join("")+`</div>`
     :`<div class="vacio">${N.length?"No encontramos eso. Prueba con otra palabra.":"Todavía no hay negocios activos."}</div>`;
 }
+// 2026-12-25: tarifa de delivery de la vitrina (repartidores de Burda de hambre), desde el servidor
+REF.rpc("mt_tarifa_general",{}).then(t=>{ if(!t||!t.ok) return; const d=x=>"$"+Number(x).toFixed(2).replace(".",","); $("tarifa").textContent="🛵 Delivery: "+d(t.base)+" hasta "+t.km_incluidos+" km · +"+d(t.por_km)+" por cada km extra"; $("tarifa").style.display="block"; }).catch(()=>{});
 REF.rpc("mt_banner",{}).then(b=>{ const a=$("ban"); if(b&&b.url){ $("banimg").src=b.url; if(b.link){ a.href=b.link; a.target="_blank"; a.rel="noopener"; } } }).catch(()=>{});
 $("q").oninput=e=>{ TXT=e.target.value; pintar(); };
 REF.rpc("mt_catalogo",{}).then(r=>{ N=Array.isArray(r)?r:[]; pintar();
