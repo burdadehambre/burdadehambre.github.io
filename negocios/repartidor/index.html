@@ -26,12 +26,14 @@
 <body><div id="barra" class="barra"></div><div class="w">
 <h1>🛵 Repartidores</h1>
 <p class="mini">Burda de hambre · Haz deliveries para cualquier negocio de la vitrina. Nunca cobras al cliente: el pago ya está hecho y te pagamos nosotros.</p>
+<!-- 2026-12-25 23:43: repartidores generales EN PAUSA (mt.config repartidores_generales_activos=false). Para volver: quitar #aviso-pausa y el display:none de #ir-reg. -->
+<div class="card" id="aviso-pausa" style="border:1px solid #ffd23f"><b>🙏 Por ahora estamos en pausa</b><br><span class="mini">Por ahora no estamos recibiendo repartidores ni ofreciendo pedidos nuevos: cada negocio hace sus entregas con sus propios motorizados. Si tienes una entrega en curso, entra y termínala con normalidad. ¡Gracias por tu paciencia!</span></div>
 
 <form class="card" id="f-entrar"><b>Entrar</b>
   <label>Correo</label><input id="e-email" type="email" autocomplete="username" required>
   <label>Clave</label><input id="e-clave" type="password" autocomplete="current-password" required>
   <button type="button" class="btn" id="b-entrar">Entrar</button><div class="err" id="e-err"></div>
-  <button type="button" class="btn sec" id="ir-reg">Quiero registrarme</button></form>
+  <button type="button" class="btn sec" id="ir-reg" style="display:none">Quiero registrarme</button></form>
 
 <form class="card" id="f-reg" style="display:none"><b>Registro de repartidor</b>
   <label>Nombre y apellido</label><input id="r-nombre" required>
@@ -163,7 +165,7 @@ function pintar(r){$("p-nom").textContent=r.nombre;$("p-ent").textContent=r.por_
  $("t-disp").style.display=!a&&ON?"block":"none";
  $("disp").innerHTML=!a&&ON?(r.disponibles.length?r.disponibles.map(d=>`<div class="card ped"><h3>${esc(d.nombre)} · N.º ${esc(d.num)}</h3>
    <div class="dato mini">${esc(d.detalle)}</div><div class="dato">Ganas <b>$${Number(d.ganas).toFixed(2)}</b> · ${d.km_hasta!=null?d.km_hasta+" km hasta el negocio · ":""}${d.km_entrega} km de entrega · ${d.estado=="listo"?"✅ listo":"👨‍🍳 en cocina"}</div>
-   <button class="btn" data-n="${esc(d.negocio)}" data-i="${esc(d.pedido)}">Tomar pedido</button></div>`).join(""):'<div class="card mini">No hay pedidos por ahora. Te sonará cuando llegue uno.</div>'):"";
+   <button class="btn" data-n="${esc(d.negocio)}" data-i="${esc(d.pedido)}">Tomar pedido</button></div>`).join(""):(r.pausa?'<div class="card mini">⏸️ En pausa: por ahora no hay pedidos nuevos para repartidores.</div>':'<div class="card mini">No hay pedidos por ahora. Te sonará cuando llegue uno.</div>')):"";
  $("disp").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{b.disabled=true;verificarDueno("Confirma que eres tú para tomar el pedido").then(ok=>{if(!ok){b.disabled=false;return;}REF.rpc("rep_tomar",{p_token:T,p_negocio:b.dataset.n,p_pedido:b.dataset.i}).then(x=>{if(!x||!x.ok)alert((x&&x.error)||"Error");firma="";ciclo();}).catch(()=>{b.disabled=false;alert("Sin señal, intenta de nuevo");});});});
  if(!a&&ON&&r.disponibles.length&&window._nPrev!==r.disponibles.length&&(window._nPrev||0)<r.disponibles.length)sonar(); window._nPrev=r.disponibles.length;
 }
