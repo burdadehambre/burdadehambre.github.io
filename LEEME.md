@@ -1,7 +1,7 @@
 # Burda de hambre (app Android de clientes)
 
-App Capacitor 9 (com.burdadehambre.cliente) que abre https://burdadehambre.github.io/app/?app=1
-(esa página guarda el referido y pasa a la vitrina general de negocios).
+App Capacitor 9 (com.burdadehambre.cliente) que abre https://burdadehambre.github.io/negocios/general.html?app=1
+= la vitrina general con todos los negocios; con `&ref=CODIGO` guarda el referido en localStorage lc_ref.
 
 - El código del referido NO se compila: va escrito dentro del APK en
   `assets/capacitor.config.json` (server.url con `&ref=CODIGO`) y en `assets/public/ref.txt`.

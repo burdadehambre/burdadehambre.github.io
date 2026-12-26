@@ -4,6 +4,6 @@
 <body><div class="c"><div style="font-size:48px">📶</div><h2>Sin conexión</h2><p>No pudimos abrir el menú. Revisa tus datos móviles o el wifi.</p>
 <button id="b">Reintentar</button>
 <p style="opacity:.7;font-size:.9rem">Reintentando solo cada 10 segundos…</p></div>
-<script>var U="https://burdadehambre.github.io/app/?app=1";
+<script>var U="https://burdadehambre.github.io/negocios/general.html?app=1";
 fetch("/ref.txt").then(function(r){return r.text();}).catch(function(){return "";}).then(function(t){var c=String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);if(c)U+="&ref="+c;});
 function ir(){location.href=U;}document.getElementById("b").onclick=ir;setInterval(function(){if(navigator.onLine)ir();},10000);</script></body></html>
