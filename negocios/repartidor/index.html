@@ -57,7 +57,9 @@ let T=localStorage.getItem("rep_t")||"", ON=localStorage.getItem("rep_on")==="1"
 // App Android (Capacitor): GPS en segundo plano con aviso fijo, aunque use Google Maps o apague la pantalla. En el navegador nada cambia.
 const APP=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 let BG=null, NHTTP=null, NREP=null;
-try{if(APP){BG=Capacitor.registerPlugin("BackgroundGeolocation");NHTTP=Capacitor.registerPlugin("CapacitorHttp");NREP=Capacitor.registerPlugin("Repartidor");}}catch(e){console.log(e);}
+// 2026-12-25: la página viene de internet, así que los plugins nativos se toman de Capacitor.Plugins (registerPlugin puede no existir)
+function plug(n){const P=window.Capacitor&&Capacitor.Plugins;if(P&&P[n])return P[n];try{if(Capacitor.registerPlugin)return Capacitor.registerPlugin(n);}catch(e){console.log(e);}return null;}
+if(APP){BG=plug("BackgroundGeolocation");NHTTP=plug("CapacitorHttp");NREP=plug("Repartidor");if(!NREP||!BG)setTimeout(()=>barra("⚠️ Plugins: "+Object.keys((window.Capacitor&&Capacitor.Plugins)||{}).join(", "),"mala"),1500);}
 // 2026-12-25: si algo falla en la app, mostrarlo en la barra en vez de recargar la página
 window.addEventListener("error",ev=>{try{barra("⚠️ "+(ev.message||"Error"),"mala");}catch(e){}});
 function barra(t,c){const b=$("barra"); b.textContent=t||""; b.className="barra "+(t?c:"");}
@@ -80,7 +82,7 @@ $("salir").onclick=()=>{if(!confirm("¿Salir?"))return;localStorage.removeItem("
 function ponerOn(v){ON=v;localStorage.setItem("rep_on",ON?"1":"0");pintarTg();if(ON)gps();bgSync();ciclo();}
 $("tg").onclick=()=>{if(!ON&&!APP){alert("Para trabajar necesitas la app Burda de hambre Repartidor (con huella y GPS en segundo plano). Te la abro para descargar.");location.href="BurdaDeHambre-Repartidor.apk";return;}if(!ON&&APP){const b=$("tg");b.disabled=true;verificarDueno("Confirma que eres tú para conectarte").then(ok=>{b.disabled=false;if(ok)ponerOn(true);});return;}ponerOn(!ON);};
 // App: huella (o PIN/patrón del teléfono) para conectarse y para tomar pedidos. La app solo recibe sí/no; nunca guarda la huella.
-function verificarDueno(motivo){if(!APP)return Promise.resolve(true);
+function verificarDueno(motivo){if(!APP)return Promise.resolve(true);if(!NREP||!NREP.verificar){barra("⚠️ La app no pudo usar la huella. Actualiza la app.","mala");return Promise.resolve(false);}
  return NREP.verificar({motivo}).then(()=>true).catch(e=>{const c=(e&&e.code)||"";
   if(c=="SIN_BLOQUEO"){if(confirm("Para repartir con la app tu teléfono debe tener huella o bloqueo de pantalla (PIN o patrón). ¿Abrir los ajustes de seguridad?"))NREP.ajustesSeguridad().catch(()=>{});}
   else barra("🔒 No se confirmó tu huella. Solo el dueño de la cuenta puede repartir.","mala"),setTimeout(()=>barra(""),5000);
@@ -149,21 +151,21 @@ function empezar(){if(!APP&&ON){ON=false;localStorage.setItem("rep_on","0");} /*
 let bgId=null, bgPend=false, bgUlt=0, bgEnv=false;
 function bgDebe(){return !!T&&(ON||!!(ULT&&ULT.activas&&ULT.activas.length));}
 function bgSync(){if(!APP)return;if(bgDebe())bgIniciar();else bgParar();}
-function bgIniciar(){if(bgId!=null||bgPend)return;bgPend=true;
+function bgIniciar(){if(bgId!=null||bgPend||!BG)return;bgPend=true;
  BG.addWatcher({backgroundTitle:"Burda de hambre · enviando ubicación",backgroundMessage:"Estás conectado como repartidor. Toca para abrir.",requestPermissions:true,stale:false,distanceFilter:0},(loc,err)=>{
    if(err){if(err.code==="NOT_AUTHORIZED")barra("📍 La app necesita tu ubicación: toca «Permitir» en Permisos","mala");revisarPermisos();return;}
    if(!loc)return;POS={lat:loc.latitude,lng:loc.longitude,prec:Math.round(loc.accuracy||0)};mover();enviarPos();
  }).then(id=>{bgId=id;bgPend=false;if(!bgDebe())bgParar();revisarPermisos();}).catch(()=>{bgPend=false;});}
 function bgParar(){if(!APP||bgId==null)return;const id=bgId;bgId=null;BG.removeWatcher({id}).catch(()=>{});}
 // Envío nativo (no lo frena Android con la pantalla apagada), como máximo cada 5 s
-function enviarPos(){const ahora=Date.now();if(bgEnv||ahora-bgUlt<5000||!T||!POS)return;bgEnv=true;bgUlt=ahora;
+function enviarPos(){const ahora=Date.now();if(!NHTTP||bgEnv||ahora-bgUlt<5000||!T||!POS)return;bgEnv=true;bgUlt=ahora;
  NHTTP.request({method:"POST",url:REF.URL+"/rest/v1/rpc/rep_pos",headers:{"apikey":REF.ANON,"Authorization":"Bearer "+REF.ANON,"Content-Type":"application/json"},data:{p_token:T,p_lat:POS.lat,p_lng:POS.lng,p_prec:POS.prec}})
  .then(r=>{bgEnv=false;let d=r&&r.data;if(typeof d==="string"){try{d=JSON.parse(d);}catch(e){d=null;}}
    if(d&&d.ok===false&&d.error=="SESION"){bgParar();return;}
    if(d&&d.ok&&falla>0){falla=0;barra("✅ Señal de vuelta: tu ubicación se envió","ok");setTimeout(()=>barra(""),3000);}})
  .catch(()=>{bgEnv=false;});}
 let PERM=null;
-function revisarPermisos(){if(!APP||!T)return;NREP.estado().then(e=>{PERM=e;pintarPermisos();}).catch(()=>{});}
+function revisarPermisos(){if(!APP||!T||!NREP||!NREP.estado)return;NREP.estado().then(e=>{PERM=e;pintarPermisos();}).catch(()=>{});}
 function pintarPermisos(){const e=PERM;if(!e){return;}const f=[];
  if(!e.ubicacion||!e.precisa)f.push(["ubic","📍 Ubicación precisa","Permitir"]);
  else if(!e.fondo)f.push(["fondo","📍 Ubicación: «Permitir todo el tiempo»"+(e.android>=30?" (en la pantalla que se abre toca Ubicación → Permitir todo el tiempo)":""),"Abrir"]);
