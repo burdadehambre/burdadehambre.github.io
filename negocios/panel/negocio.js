@@ -5,19 +5,20 @@
   var AJ = null, LOGO = "", FONDO = "";
   function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function base() { return location.origin + location.pathname.replace(/panel\/.*$/, ""); }
-  // 2026-12-26: la portada se guarda a buena resolución (lado mayor hasta 1600 px, WebP/JPEG 0,85) y baja la calidad
-  // o el tamaño solo si pasa de ~400 KB. El logo sigue en PNG 512.
+  // 2026-12-26 (2): portada más liviana: WebP (JPEG si el navegador no hace WebP), ancho máximo 1280 px, calidad 0,80;
+  // si pasa de ~200 KB baja la calidad hasta 0,70 y después el tamaño (nunca menos de 960 px de ancho, para que se vea nítida en el teléfono).
+  // El logo sigue en PNG 512 (lado mayor).
   function achicar(fl, max, tipo, cb, tope) {
     var im = new Image(); im.onload = function () {
-      var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"), x = c.getContext("2d");
+      var k = tope ? Math.min(1, max / im.width) : Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"), x = c.getContext("2d");
       function dibuja(kk) { c.width = Math.round(im.width * kk); c.height = Math.round(im.height * kk); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height); }
       dibuja(k);
       var t = tipo, d;
       if (tope) {
-        var w = c.toDataURL("image/webp", .85); if (/^data:image\/webp/.test(w)) t = "image/webp";
-        var q = .85; d = c.toDataURL(t, q);
-        while (d.length * .75 > tope && q > .6) { q -= .05; d = c.toDataURL(t, q); }
-        while (d.length * .75 > tope && c.width > 900) { k *= .85; dibuja(k); d = c.toDataURL(t, q); }
+        var w = c.toDataURL("image/webp", .8); if (/^data:image\/webp/.test(w)) t = "image/webp";
+        var q = .8; d = c.toDataURL(t, q);
+        while (d.length * .75 > tope && q > .705) { q = Math.round((q - .05) * 100) / 100; d = c.toDataURL(t, q); }
+        while (d.length * .75 > tope && c.width > 960) { k = Math.max(960 / im.width, k * .9); dibuja(k); d = c.toDataURL(t, q); }
       } else d = c.toDataURL(tipo, .85);
       cb(d, im.width, im.height); URL.revokeObjectURL(im.src);
     }; im.src = URL.createObjectURL(fl);
@@ -81,8 +82,8 @@
       '<button id="ng-ok" class="neg-ok">💾 Guardar cambios</button><div id="ng-m" class="aviso-m"></div>';
     v.querySelectorAll("[data-cp]").forEach(function (bt) { bt.onclick = function () { var t = bt.dataset.cp; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { bt.textContent = "✅"; setTimeout(function () { bt.textContent = "Copiar"; }, 1500); }).catch(function () { prompt("Copia:", t); }); }; });
     document.getElementById("ng-l").onchange = function (ev) { var f = ev.target.files[0]; if (f) achicar(f, 512, "image/png", function (d) { LOGO = d; document.getElementById("ng-lv").src = d; }); };
-    document.getElementById("ng-f").onchange = function (ev) { var f = ev.target.files[0]; if (f) achicar(f, 1600, "image/jpeg", function (d, w, h) { FONDO = d; document.getElementById("ng-fv").src = d;
-      var fm = document.getElementById("ng-fm"); if (fm) { fm.style.color = Math.max(w, h) < 1000 ? "#fcd34d" : ""; fm.textContent = Math.max(w, h) < 1000 ? "⚠️ Esta foto es pequeña (" + w + "×" + h + " px): en la tienda se verá pixelada. Mejor una de al menos 1200 px de ancho." : "✅ Foto lista (" + Math.round(d.length * .75 / 1024) + " KB). Toca Guardar cambios."; } }, 400000); };
+    document.getElementById("ng-f").onchange = function (ev) { var f = ev.target.files[0]; if (f) achicar(f, 1280, "image/jpeg", function (d, w, h) { FONDO = d; document.getElementById("ng-fv").src = d;
+      var fm = document.getElementById("ng-fm"); if (fm) { fm.style.color = Math.max(w, h) < 1000 ? "#fcd34d" : ""; fm.textContent = Math.max(w, h) < 1000 ? "⚠️ Esta foto es pequeña (" + w + "×" + h + " px): en la tienda se verá pixelada. Mejor una de al menos 1200 px de ancho." : "✅ Foto lista (" + Math.round(d.length * .75 / 1024) + " KB). Toca Guardar cambios."; } }, 200000); };
     CFONDO = /^#[0-9a-f]{6}$/i.test(a.color_fondo || "") ? a.color_fondo.toLowerCase() : "";
     v.querySelectorAll("#ng-pal button").forEach(function (b) { b.onclick = function () { CFONDO = b.dataset.c; pintaFondo(); }; });
     document.getElementById("ng-cfp").oninput = function () { CFONDO = this.value.toLowerCase(); if (CFONDO === "#5c0a0c") CFONDO = ""; pintaFondo(); };
