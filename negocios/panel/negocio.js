@@ -4,6 +4,9 @@
   const OCULTAR_MOTO_NEGOCIO = false;  // 2026-12-25 23:43: el negocio vuelve a manejar SUS motorizados (máx. 15). true = ocultarlos otra vez.
   var AJ = null, LOGO = "", FONDO = "";
   function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  // Rediseño A «Oscuro pro» (2026-12-26): íconos de línea del sprite de panel/index.html
+  function ic(n) { return '<svg aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+  function hi(n) { return '<span class="h-i">' + ic(n) + '</span>'; }
   function base() { return location.origin + location.pathname.replace(/panel\/.*$/, ""); }
   // 2026-12-26 (2): portada más liviana: WebP (JPEG si el navegador no hace WebP), ancho máximo 1280 px, calidad 0,80;
   // si pasa de ~200 KB baja la calidad hasta 0,70 y después el tamaño (nunca menos de 960 px de ancho, para que se vea nítida en el teléfono).
@@ -69,31 +72,30 @@
   }
   function pinta() {
     var v = document.getElementById("v-neg"), a = AJ || {}, n = encodeURIComponent(LC.N), b = base();
-    var L = [["🛍️ Menú para clientes", b + "?n=" + n], ["💵 Caja", b + "caja/?n=" + n], ["👨‍🍳 Cocina", b + "cocina/?n=" + n], ["📺 TV de cocina", b + "tv/?n=" + n], ["🛵 Motorizado", b + "motorizado/?n=" + n]];
+    var L = [["Menú para clientes", b + "?n=" + n], ["Caja", b + "caja/?n=" + n], ["Cocina", b + "cocina/?n=" + n], ["TV de cocina", b + "tv/?n=" + n], ["Motorizado", b + "motorizado/?n=" + n]];
     if (OCULTAR_MOTO_NEGOCIO) L = L.filter(function (x) { return x[1].indexOf("motorizado/") < 0; });
     var pg = a.pagos || ["pagomovil", "binance", "efectivo"];
     v.innerHTML =
-      '<div class="neg-c"><h3>🔗 Tus pantallas</h3><p class="gris">Abre cada una en su teléfono o TV. ' + (OCULTAR_MOTO_NEGOCIO ? 'Caja y cocina entran' : 'Caja, cocina y motorizados entran') + ' con el correo y la clave que les pones en 👥 Equipo.</p>' +
+      '<div class="neg-c"><h3>' + hi("neg") + 'Tus pantallas</h3><p class="gris">Abre cada una en su teléfono o TV. ' + (OCULTAR_MOTO_NEGOCIO ? 'Caja y cocina entran' : 'Caja, cocina y motorizados entran') + ' con el correo y la clave que les pones en 👥 Equipo.</p>' +
       L.map(function (x) { return '<div class="neg-l"><a href="' + x[1] + '" target="_blank">' + x[0] + '</a><button type="button" data-cp="' + e(x[1]) + '">Copiar</button></div>'; }).join("") + '</div>' +
-      '<div class="neg-c"><h3>🎨 Tu marca</h3>' +
-      '<label>Logo</label><div class="neg-img"><img id="ng-lv" src="' + e(a.logo || "../logo.png") + '" alt=""><label class="neg-b">📷 Cambiar logo<input id="ng-l" type="file" accept="image/*" hidden></label></div>' +
-      '<div id="ng-lav" style="font-size:.82rem;color:#fde68a;margin:4px 0 0"></div>' +
-      '<label>Fondo de la portada del menú</label><div class="neg-img"><img id="ng-fv" src="' + e(a.fondo || "data:image/gif;base64,R0lGODlhAQABAAAAACw=") + '" alt="" style="width:120px;height:70px;border-radius:10px"><label class="neg-b">🖼️ Cambiar fondo<input id="ng-f" type="file" accept="image/*" hidden></label></div>' +
-      '<div id="ng-fm" class="gris" style="font-size:.8rem;margin-top:6px">Usa una foto horizontal de al menos 1200 px de ancho para que no se vea pixelada.</div>' +
-      '<label>Color principal</label><div class="neg-img"><input id="ng-c" type="color" value="' + e(a.color || "#ffd23f") + '" style="width:70px;height:46px;padding:2px;border-radius:10px"><button type="button" id="ng-cq" class="neg-b">Quitar color</button></div>' +
+      '<div class="neg-c" id="tu-marca"><h3>' + hi("paleta") + 'Tu marca</h3>' +
+      '<div class="marca-2"><div><label>Logo</label><div class="img-c"><img id="ng-lv" class="ng-logo" src="' + e(a.logo || "../logo.png") + '" alt=""></div><label class="neg-b ancho">' + ic("camara") + 'Cambiar logo<input id="ng-l" type="file" accept="image/*" hidden></label></div>' +
+      '<div><label>Fondo de portada</label><div class="img-c"><img id="ng-fv" class="ng-fondo" src="' + e(a.fondo || "data:image/gif;base64,R0lGODlhAQABAAAAACw=") + '" alt=""></div><label class="neg-b ancho">' + ic("imagen") + 'Cambiar fondo<input id="ng-f" type="file" accept="image/*" hidden></label></div></div>' +
+      '<div id="ng-lav" class="ayuda aviso-l"></div>' +
+      '<div id="ng-fm" class="ayuda">Usa una foto horizontal de al menos 1200 px de ancho para que no se vea pixelada.</div>' +
+      '<label>Color principal</label><div class="color-f"><span class="color-m" id="ng-cm"><input id="ng-c" type="color" value="' + e(a.color || "#ffd23f") + '"></span><code id="ng-chx"></code><button type="button" id="ng-cq" class="neg-b">Quitar color</button></div>' +
       '<label>Color de fondo de tu tienda</label><div id="ng-pal" class="neg-pal">' + PALETAS.map(function (x) { return '<button type="button" data-c="' + x[0] + '" title="' + x[1] + '"><i style="background:' + x[2] + '"></i><span>' + x[1] + '</span></button>'; }).join("") +
-      '<label class="neg-pp" title="Elegir otro color"><i>🎨</i><span>Otro</span><input id="ng-cfp" type="color" value="#5c0a0c"></label></div>' +
-      '<div class="neg-pv" id="ng-pv"><div class="pv-card"><b>Combo de ejemplo</b><span>$5.00</span></div><small>Así se ve tu tienda · <b id="ng-cfn"></b></small></div>' +
-      '<p class="gris" style="margin:6px 0 0;font-size:.8rem">Si eliges un color muy claro lo oscurecemos un poco para que el texto se lea bien.</p>' +
-      '<label>Diseño de tu tienda</label><div id="ng-pls" class="neg-pls">' + PLS.map(function (x, i) { return '<button type="button" data-p="' + x[0] + '"><img src="plantillas/' + x[0] + '.jpg?v1" alt="" loading="lazy"><span>' + (i + 1) + ' · ' + x[1] + '</span></button>'; }).join("") + '</div>' +
-      '<div class="neg-img" style="margin-top:10px;flex-wrap:wrap"><button type="button" id="ng-plv" class="neg-b">👀 Vista previa con tu menú</button><b id="ng-pln" style="font-size:.85rem;color:#ffe9b0"></b></div>' +
-      '<p class="gris" style="margin:6px 0 0;font-size:.8rem">Elige cómo quieres que se vea tu menú digital. El diseño se aplica en toda la compra de tus clientes: menú, carrito, pago y seguimiento del pedido. Toca «Vista previa» para verlo con tu menú.</p></div>' +
-      '<div class="neg-c"><h3>📍 Local y delivery</h3>' +
+      '<label class="neg-pp" title="Elegir otro color"><i class="otro">' + ic("mas") + '</i><span>Otro</span><input id="ng-cfp" type="color" value="#5c0a0c"></label></div>' +
+      '<div class="neg-pv" id="ng-pv"><div class="pv-card"><b>Combo de ejemplo</b><span>$5.00</span></div><small>Así se ve tu tienda · <b id="ng-cfn"></b><br>Si eliges un color muy claro lo oscurecemos un poco para que el texto se lea bien.</small></div>' +
+      '<label class="lb-fila">Diseño de tu tienda<b id="ng-pln"></b></label><div id="ng-pls" class="neg-pls">' + PLS.map(function (x, i) { return '<button type="button" data-p="' + x[0] + '"><img src="plantillas/' + x[0] + '.jpg?v1" alt="" loading="lazy"><span>' + (i + 1) + ' · ' + x[1] + '</span><i class="check">' + ic("ok") + '</i></button>'; }).join("") + '</div>' +
+      '<div class="pl-fila"><button type="button" id="ng-plv" class="neg-b">' + ic("ojo") + 'Vista previa con tu menú</button></div>' +
+      '<p class="ayuda">Elige cómo quieres que se vea tu menú digital. El diseño se aplica en toda la compra de tus clientes: menú, carrito, pago y seguimiento del pedido. Toca «Vista previa» para verlo con tu menú.</p></div>' +
+      '<div class="neg-c"><h3>' + hi("pin") + 'Local y delivery</h3>' +
       '<label>Ubicación del local (desde aquí se mide el delivery)</label><div class="neg-img"><input id="ng-u" value="' + e(a.local || "") + '" placeholder="Toca el botón estando en el local"><button type="button" id="ng-g" class="neg-b">📍 Estoy aquí</button></div>' +
       '<label>Pago al motorizado por km ($)</label><input id="ng-k" inputmode="decimal" value="' + e(a.km_moto != null ? a.km_moto : "0.30") + '"></div>' +
-      '<div class="neg-c"><h3>💳 Formas de pago que aceptas</h3><p class="gris">Los datos (Pago Móvil, Binance) se ponen en la pestaña Pagos.</p>' +
+      '<div class="neg-c"><h3>' + hi("pag") + 'Formas de pago que aceptas</h3><p class="gris">Los datos (Pago Móvil, Binance) se ponen en la pestaña Pagos.</p>' +
       [["pagomovil", "Pago Móvil"], ["binance", "Binance"], ["efectivo", "Efectivo"]].map(function (x) { return '<label class="neg-ch"><input type="checkbox" value="' + x[0] + '"' + (pg.indexOf(x[0]) >= 0 ? " checked" : "") + '> ' + x[1] + '</label>'; }).join("") + '</div>' +
-      '<button id="ng-ok" class="neg-ok">💾 Guardar cambios</button><div id="ng-m" class="aviso-m"></div>';
+      '<button id="ng-ok" class="neg-ok">Guardar cambios</button><div id="ng-m" class="aviso-m"></div>';
     v.querySelectorAll("[data-cp]").forEach(function (bt) { bt.onclick = function () { var t = bt.dataset.cp; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { bt.textContent = "✅"; setTimeout(function () { bt.textContent = "Copiar"; }, 1500); }).catch(function () { prompt("Copia:", t); }); }; });
     document.getElementById("ng-l").onchange = function (ev) { var f = ev.target.files[0]; if (f) logoListo(f, function (d, w, h) { LOGO = d; document.getElementById("ng-lv").src = d; var av = document.getElementById("ng-lav"); if (av) av.textContent = Math.max(w, h) < 256 ? "⚠️ Tu logo es pequeño (" + w + "×" + h + " px) y puede verse borroso. Si puedes, sube uno más grande (512 px o más)." : ""; }); };
     document.getElementById("ng-f").onchange = function (ev) { var f = ev.target.files[0]; if (f) achicar(f, 1280, "image/jpeg", function (d, w, h) { FONDO = d; document.getElementById("ng-fv").src = d;
@@ -106,6 +108,9 @@
     v.querySelectorAll("#ng-pls button").forEach(function (b) { b.onclick = function () { PL = b.dataset.p; pintaPl(); }; });
     document.getElementById("ng-plv").onclick = vistaPl; pintaPl();
     var sinColor = !a.color;
+    (function () { var c = document.getElementById("ng-c"), hx = document.getElementById("ng-chx"), cm = document.getElementById("ng-cm");   // solo muestra el color elegido
+      var ver = function () { var sc = sinColor; hx.textContent = sc ? "Sin color" : c.value.toUpperCase(); cm.style.background = sc ? "" : c.value; cm.classList.toggle("vacio", sc); };
+      c.addEventListener("input", function () { setTimeout(ver, 0); }); document.getElementById("ng-cq").addEventListener("click", function () { setTimeout(ver, 0); }); setTimeout(ver, 0); })();
     document.getElementById("ng-c").oninput = function () { sinColor = false; };
     document.getElementById("ng-cq").onclick = function () { sinColor = true; document.getElementById("ng-c").value = "#ffd23f"; };
     document.getElementById("ng-g").onclick = function () { if (!navigator.geolocation) return alert("Este teléfono no da la ubicación");

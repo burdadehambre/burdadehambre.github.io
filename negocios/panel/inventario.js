@@ -867,8 +867,8 @@ function pintarMen(){
   $("mn-chips").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{MNC=b.dataset.c;pintarMen();});
   const L=P.filter(p=>MNC=="Todos"||(p.cat||"Menú")==MNC);
   $("mn-lista").innerHTML=L.length?L.map(p=>`<button class="mn-it vidrio ${p.disponible===false?"off":""}" data-p="${esc(p.nombre)}" style="width:100%;text-align:left">
-     <div class="ft">${fotoHtml(p.foto)}</div><div class="tx"><b style="color:#fff;font-size:1.15rem;font-weight:800">${esc(p.nombre)}</b><small>${esc(p.desc||"")}</small><small>${esc(p.cat||"Menú")}${p.disponible===false?" · 🙈 Oculto":""}</small></div>
-     <div class="pr">$${esc(String(p.precio||"0").replace(".",","))} ✏️</div></button>`).join(""):`<div class="vacio vidrio">Todavía no hay productos. Toca «Agregar producto».</div>`;
+     <div class="ft${fotoSrc(p.foto)?"":" vacia"}">${fotoSrc(p.foto)?fotoHtml(p.foto):'<svg aria-hidden="true"><use href="#i-plato"/></svg>'}</div><div class="tx"><b>${esc(p.nombre)}</b>${p.desc?`<small>${esc(p.desc)}</small>`:""}<em>${esc(p.cat||"Menú")}</em>${p.disponible===false?`<em class="oculto">Oculto</em>`:""}</div>
+     <div class="pr"><b>$${esc(String(p.precio||"0").replace(".",","))}</b><svg aria-hidden="true"><use href="#i-lapiz"/></svg></div></button>`).join(""):`<div class="vacio vidrio">Todavía no hay productos. Toca «Agregar producto».</div>`;
   $("mn-lista").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>editarProd((D.productos||[]).find(x=>x.nombre==b.dataset.p)));
 }
 const TOPE_PROD=100; // límite por negocio (usuario 24-dic): base liviana
