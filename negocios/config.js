@@ -28,6 +28,11 @@
   }
   window.LC = { N: n, API: n ? SB + "/functions/v1/mt/" + n : "", APP: "lochinito", NOMBRE: (info && info.nombre) || "Mi negocio",
     RPC: SB + "/rest/v1/rpc/mt_leer", SB_URL: SB, SB_ANON: ANON, ESTADO: info && info.estado };
+  // Diseño de la tienda (2026-12-26): ajustes.plantilla (lo valida mt.poner_ajustes). ?pv=<id> = vista previa del Panel, solo dentro de un iframe.
+  var PL_OK = ["clasica", "fotos", "lista", "cuadricula", "carrusel", "minimalista", "rapida", "tienda", "roja", "luxury"], pv = "";
+  try { if (window.top !== window) pv = String(q.get("pv") || ""); } catch (e) {}
+  window.LC.PLANTILLA = PL_OK.indexOf(pv) >= 0 ? pv : (PL_OK.indexOf(a.plantilla) >= 0 ? a.plantilla : "clasica");
+  window.LC.MARCA = { color: a.color || "", color_fondo: a.color_fondo || "" };
   var todos = [{ id: "pagomovil", nombre: "Pago Móvil", ref: true, bs: true }, { id: "binance", nombre: "Binance", ref: true }, { id: "efectivo", nombre: "Efectivo", vuelto: true, efectivo: true }];
   var usa = Array.isArray(a.pagos) && a.pagos.length ? a.pagos : ["pagomovil", "binance", "efectivo"];
   window.LC.PAGOS = todos.filter(function (p) { return usa.indexOf(p.id) >= 0; });

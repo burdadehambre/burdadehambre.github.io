@@ -26,6 +26,22 @@
   var PALETAS = [["", "Vinotinto", "#5c0a0c"], ["#141414", "Negro", "#141414"], ["#0b1d3a", "Azul noche", "#0b1d3a"], ["#0a3d47", "Azul petróleo", "#0a3d47"], ["#0b3d23", "Verde", "#0b3d23"],
     ["#4a2c17", "Café", "#4a2c17"], ["#8a3a06", "Naranja", "#8a3a06"], ["#3a0f4f", "Morado", "#3a0f4f"], ["#6b0f3e", "Fucsia", "#6b0f3e"], ["#2b2f36", "Gris oscuro", "#2b2f36"]];
   var CFONDO = "";
+  // Diseño de la tienda (2026-12-26): ajustes.plantilla. Las miniaturas son de un menú de ejemplo; «Vista previa» abre TU menú con ese diseño (sin guardar).
+  var PLS = [["clasica", "Clásica"], ["fotos", "Fotos grandes"], ["lista", "Lista rápida"], ["cuadricula", "Cuadrícula"], ["carrusel", "Carrusel"],
+    ["minimalista", "Minimalista"], ["rapida", "Comida rápida"], ["tienda", "Tienda"], ["roja", "Rápida roja"], ["luxury", "Luxury"]];
+  var PL = "clasica";
+  function pintaPl() {
+    document.querySelectorAll("#ng-pls button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === PL); });
+    var f = PLS.filter(function (x) { return x[0] === PL; })[0], lb = document.getElementById("ng-pln"); if (lb && f) lb.textContent = "Elegido: " + f[1];
+  }
+  function vistaPl() {
+    var o = document.createElement("div"); o.id = "ng-plvv";
+    o.innerHTML = '<div class="plv-c"><div class="plv-t"><b id="ng-plvt"></b><button type="button" id="ng-plvx">✕ Cerrar</button></div><iframe title="Vista previa de tu tienda"></iframe><small>Vista previa: todavía no se guarda. Toca «Guardar cambios» para usar este diseño.</small></div>';
+    document.body.appendChild(o);
+    var f = PLS.filter(function (x) { return x[0] === PL; })[0]; document.getElementById("ng-plvt").textContent = "👀 " + (f ? f[1] : "");
+    o.querySelector("iframe").src = base() + "?n=" + encodeURIComponent(LC.N) + "&pv=" + encodeURIComponent(PL) + "&t=" + Date.now();
+    var cierra = function () { o.remove(); }; document.getElementById("ng-plvx").onclick = cierra; o.onclick = function (ev) { if (ev.target === o) cierra(); };
+  }
   function tono(t) { return window.LC_TEMA ? LC_TEMA.muestra(CFONDO, t) : t; }
   function pintaFondo() {
     var v = document.getElementById("ng-pv"); if (!v) return;
@@ -53,7 +69,10 @@
       '<label>Color de fondo de tu tienda</label><div id="ng-pal" class="neg-pal">' + PALETAS.map(function (x) { return '<button type="button" data-c="' + x[0] + '" title="' + x[1] + '"><i style="background:' + x[2] + '"></i><span>' + x[1] + '</span></button>'; }).join("") +
       '<label class="neg-pp" title="Elegir otro color"><i>🎨</i><span>Otro</span><input id="ng-cfp" type="color" value="#5c0a0c"></label></div>' +
       '<div class="neg-pv" id="ng-pv"><div class="pv-card"><b>Combo de ejemplo</b><span>$5.00</span></div><small>Así se ve tu tienda · <b id="ng-cfn"></b></small></div>' +
-      '<p class="gris" style="margin:6px 0 0;font-size:.8rem">Si eliges un color muy claro lo oscurecemos un poco para que el texto se lea bien.</p></div>' +
+      '<p class="gris" style="margin:6px 0 0;font-size:.8rem">Si eliges un color muy claro lo oscurecemos un poco para que el texto se lea bien.</p>' +
+      '<label>Diseño de tu tienda</label><div id="ng-pls" class="neg-pls">' + PLS.map(function (x, i) { return '<button type="button" data-p="' + x[0] + '"><img src="plantillas/' + x[0] + '.jpg?v1" alt="" loading="lazy"><span>' + (i + 1) + ' · ' + x[1] + '</span></button>'; }).join("") + '</div>' +
+      '<div class="neg-img" style="margin-top:10px;flex-wrap:wrap"><button type="button" id="ng-plv" class="neg-b">👀 Vista previa con tu menú</button><b id="ng-pln" style="font-size:.85rem;color:#ffe9b0"></b></div>' +
+      '<p class="gris" style="margin:6px 0 0;font-size:.8rem">Las miniaturas son de un menú de ejemplo. Tus productos, precios, carrito y pedidos funcionan igual en todos los diseños.</p></div>' +
       '<div class="neg-c"><h3>📍 Local y delivery</h3>' +
       '<label>Ubicación del local (desde aquí se mide el delivery)</label><div class="neg-img"><input id="ng-u" value="' + e(a.local || "") + '" placeholder="Toca el botón estando en el local"><button type="button" id="ng-g" class="neg-b">📍 Estoy aquí</button></div>' +
       '<label>Pago al motorizado por km ($)</label><input id="ng-k" inputmode="decimal" value="' + e(a.km_moto != null ? a.km_moto : "0.30") + '"></div>' +
@@ -68,6 +87,9 @@
     v.querySelectorAll("#ng-pal button").forEach(function (b) { b.onclick = function () { CFONDO = b.dataset.c; pintaFondo(); }; });
     document.getElementById("ng-cfp").oninput = function () { CFONDO = this.value.toLowerCase(); if (CFONDO === "#5c0a0c") CFONDO = ""; pintaFondo(); };
     pintaFondo();
+    PL = PLS.some(function (x) { return x[0] === a.plantilla; }) ? a.plantilla : "clasica";
+    v.querySelectorAll("#ng-pls button").forEach(function (b) { b.onclick = function () { PL = b.dataset.p; pintaPl(); }; });
+    document.getElementById("ng-plv").onclick = vistaPl; pintaPl();
     var sinColor = !a.color;
     document.getElementById("ng-c").oninput = function () { sinColor = false; };
     document.getElementById("ng-cq").onclick = function () { sinColor = true; document.getElementById("ng-c").value = "#ffd23f"; };
@@ -77,7 +99,7 @@
       var bt = this, m = document.getElementById("ng-m"), pagos = [].slice.call(v.querySelectorAll(".neg-ch input:checked")).map(function (c) { return c.value; });
       if (!pagos.length) { m.textContent = "⚠️ Elige al menos una forma de pago"; return; }
       bt.disabled = true; bt.textContent = "Guardando…"; m.textContent = "";
-      var d = { accion: "mtajustes", ajustes: { local: document.getElementById("ng-u").value.trim(), km_moto: document.getElementById("ng-k").value.trim().replace(",", "."), pagos: pagos, color: sinColor ? "" : document.getElementById("ng-c").value, color_fondo: CFONDO } };
+      var d = { accion: "mtajustes", ajustes: { local: document.getElementById("ng-u").value.trim(), km_moto: document.getElementById("ng-k").value.trim().replace(",", "."), pagos: pagos, color: sinColor ? "" : document.getElementById("ng-c").value, color_fondo: CFONDO, plantilla: PL } };
       if (LOGO) d.logo = LOGO; if (FONDO) d.fondo = FONDO;
       window.LCP.apiPost(d).then(function (r) {
         bt.disabled = false; bt.textContent = "💾 Guardar cambios";
@@ -105,6 +127,11 @@
     ".neg-pal i,.neg-pp i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.35);font-style:normal;font-size:1.2rem;background:conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935)}" +
     ".neg-pal button.on{border-color:#ffd23f;background:rgba(255,210,63,.12)}.neg-pp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}" +
     ".neg-pv{margin-top:10px;border-radius:14px;padding:14px;border:1px solid rgba(255,210,63,.35);text-align:center}.neg-pv small{display:block;margin-top:8px;color:#ffe9b0}.pv-card{display:inline-flex;flex-direction:column;gap:2px;padding:12px 18px;border-radius:12px;border:1.5px solid rgba(233,185,73,.55);color:#fff}.pv-card span{color:#ffd23f;font-weight:900;font-size:1.2rem}" +
+    ".neg-pls{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}.neg-pls button{flex:none;width:104px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:transparent;border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:5px;color:#fff;font:inherit;font-size:.74rem;font-weight:700;line-height:1.2;cursor:pointer;text-align:center}" +
+    ".neg-pls img{width:100%;aspect-ratio:9/20;object-fit:cover;object-position:top;border-radius:9px;display:block;background:#222}.neg-pls button.on{border-color:#ffd23f;background:rgba(255,210,63,.14);color:#ffd23f}" +
+    "#ng-plvv{position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:10px}#ng-plvv .plv-c{width:min(380px,100%);display:flex;flex-direction:column;gap:8px}" +
+    "#ng-plvv .plv-t{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff}#ng-plvv .plv-t button{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:800;background:#ffd23f;color:#1a1200}" +
+    "#ng-plvv iframe{width:100%;height:min(76vh,720px);border:0;border-radius:18px;background:#fff}#ng-plvv small{color:#ffe9b0;text-align:center;font-size:.78rem}" +
     ".neg-ok{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(110deg,#f5a300,#ffd23f);color:#1a1200;font:inherit;font-weight:900;font-size:1.1rem}";
   document.head.appendChild(st);
 
