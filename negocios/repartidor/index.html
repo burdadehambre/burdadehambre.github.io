@@ -158,7 +158,10 @@ function bgIniciar(){if(bgId!=null||bgPend||!BG)return;bgPend=true;
  }).then(id=>{bgId=id;bgPend=false;if(!bgDebe())bgParar();revisarPermisos();}).catch(()=>{bgPend=false;});}
 function bgParar(){if(!APP||bgId==null)return;const id=bgId;bgId=null;BG.removeWatcher({id}).catch(()=>{});}
 // Envío nativo (no lo frena Android con la pantalla apagada), como máximo cada 5 s
-function enviarPos(){const ahora=Date.now();if(!NHTTP||bgEnv||ahora-bgUlt<5000||!T||!POS)return;bgEnv=true;bgUlt=ahora;
+// 2026-12-25: para no gastar datos de la base, envía solo si se movió 25 m o pasaron 30 s (señal de vida); nunca más de 1 cada 5 s
+let bgPos=null;function metros(a,b){const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function enviarPos(){const ahora=Date.now();if(!NHTTP||bgEnv||ahora-bgUlt<5000||!T||!POS)return;
+ if(bgPos&&ahora-bgUlt<30000&&metros(bgPos,POS)<25)return;bgEnv=true;bgUlt=ahora;bgPos={lat:POS.lat,lng:POS.lng};
  NHTTP.request({method:"POST",url:REF.URL+"/rest/v1/rpc/rep_pos",headers:{"apikey":REF.ANON,"Authorization":"Bearer "+REF.ANON,"Content-Type":"application/json"},data:{p_token:T,p_lat:POS.lat,p_lng:POS.lng,p_prec:POS.prec}})
  .then(r=>{bgEnv=false;let d=r&&r.data;if(typeof d==="string"){try{d=JSON.parse(d);}catch(e){d=null;}}
    if(d&&d.ok===false&&d.error=="SESION"){bgParar();return;}
@@ -175,6 +178,7 @@ function pintarPermisos(){const e=PERM;if(!e){return;}const f=[];
  $("permisos").querySelectorAll("[data-perm]").forEach(b=>b.onclick=()=>{const m={ubic:"pedirUbicacion",fondo:"pedirFondo",avisos:"pedirAvisos",bat:"pedirBateria"}[b.dataset.perm];NREP[m]().catch(()=>{}).then(()=>setTimeout(revisarPermisos,1500));});
  const aj=$("perm-aj");if(aj)aj.onclick=ev=>{ev.preventDefault();NREP.ajustes().catch(()=>{});};}
 setInterval(ciclo,5000);
+if(APP)setInterval(()=>{if(bgId!=null)enviarPos();},30000);
 window.addEventListener("online",ciclo);window.addEventListener("offline",()=>barra("📶 Sin señal. Sigue tu camino: tu ubicación se enviará al volver la señal","mala"));
 if(T)empezar();else ver("f-entrar");
 if(APP)setInterval(()=>{if(document.visibilityState==="visible")revisarPermisos();},4000);
