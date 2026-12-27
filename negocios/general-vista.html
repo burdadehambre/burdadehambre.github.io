@@ -12,18 +12,26 @@ a{color:inherit;text-decoration:none}
 /* Cabecera de color con esquinas redondeadas abajo */
 header{position:relative;z-index:5;overflow:hidden;isolation:isolate;background:radial-gradient(120% 90% at 50% 45%,#1a1a1a 0,#0a0a0a 55%,#000 100%);padding:calc(var(--sb) + 12px) 16px 16px;border-radius:0 0 24px 24px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 /* Raya diagonal suave como la del banner original, detrás del contenido (a la derecha, lejos de la B) */
-header::before{content:"";position:absolute;z-index:-1;top:-20px;bottom:-20px;right:58px;width:26px;background:linear-gradient(180deg,rgba(255,210,63,.0),rgba(255,210,63,.34) 30%,rgba(255,210,63,.34) 70%,rgba(255,210,63,0));transform:skewX(-24deg);pointer-events:none}
+header::before{content:"";position:absolute;z-index:-1;top:-20px;bottom:-20px;right:58px;width:26px;background:linear-gradient(180deg,rgba(255,210,63,.0),rgba(255,210,63,.34) 30%,rgba(255,210,63,.34) 70%,rgba(255,210,63,0));transform:skewX(-24deg);pointer-events:none;animation:bh-raya 5.6s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes bh-raya{0%{transform:translate3d(18px,0,0) skewX(-24deg);opacity:.55}50%{opacity:1}100%{transform:translate3d(-64px,0,0) skewX(-24deg);opacity:.7}}
+header.quieto::before,header.quieto .d3 i{animation-play-state:paused}
+/* Fotos de comida que salen de la pantalla hacia el usuario (solo transform/opacity; no tapan raya ni buscador; no reciben toques) */
+.d3{position:relative;z-index:0;height:112px;margin:0 -16px 6px;perspective:520px;perspective-origin:50% 60%;pointer-events:none}
+.d3 i{position:absolute;top:14px;width:80px;height:80px;margin-left:-40px;border-radius:50%;background:#222 center/cover no-repeat;box-shadow:0 10px 22px rgba(0,0,0,.6),0 0 0 2px rgba(255,210,63,.55);opacity:0;transform:translate3d(0,10px,-380px) scale(.5);animation:bh-sale 5.4s cubic-bezier(.35,.1,.3,1) infinite;will-change:transform,opacity;backface-visibility:hidden}
+.d3 i:nth-child(1){left:22%;--g:-7deg}.d3 i:nth-child(2){left:50%;top:6px;--g:5deg;animation-delay:-1.8s}.d3 i:nth-child(3){left:77%;--g:-4deg;animation-delay:-3.6s}
+@keyframes bh-sale{0%{opacity:0;transform:translate3d(0,14px,-380px) scale(.5) rotate(calc(var(--g)*-1))}22%{opacity:1}55%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0)}82%{opacity:.85}100%{opacity:0;transform:translate3d(0,-6px,170px) scale(1.18) rotate(var(--g))}}
+@media (prefers-reduced-motion:reduce){header::before{animation:none}.d3 i{animation:none;opacity:.9;transform:none}}
 .top{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:2px 0 14px}
 .top img{width:44px;height:44px;display:block}
 .top .tx{color:#fff;line-height:1.2;font-size:.86rem;font-weight:600;opacity:.9}.top .tx small{display:block;opacity:.8;font-size:.8rem}.top .tx b{font-size:1.02rem}
-.bus{position:relative;z-index:1;display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:5px 5px 5px 10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.bus .pin{flex:none;width:34px;height:34px;display:block;margin-top:-2px}
+.bus{position:relative;z-index:2;display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:5px 5px 5px 10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.bus .pin{flex:none;width:40px;height:40px;display:block;margin:-4px -2px -2px -4px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .bus input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:1.02rem;color:#2a0a03;padding:9px 0}
 .bus input::placeholder{color:#8a7a70}.bus input::-webkit-search-cancel-button{display:none}
 .bus button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--vino);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .bus button svg{width:20px;height:20px}
 /* Raya amarilla que cruza el medio de la cabecera de lado a lado (como en el banner GIF), con el texto en movimiento (mismo ritmo: 4 frases cada 1,68 s) */
-#ban{position:relative;z-index:0;display:block;margin:0 -16px 16px;background:var(--oro);color:#1a0303;overflow:hidden;white-space:nowrap;line-height:1;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 12px rgba(0,0,0,.45)}
+#ban{position:relative;z-index:2;display:block;margin:0 -16px 16px;background:var(--oro);color:#1a0303;overflow:hidden;white-space:nowrap;line-height:1;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 12px rgba(0,0,0,.45)}
 #ban .cinta{display:inline-flex;animation:bh-cinta 3.36s linear infinite;will-change:transform}
 #ban .cinta span{flex:none;font-weight:800;font-size:1.12rem;letter-spacing:.02em;padding:10px 0}
 #ban .cinta i{font-style:normal;padding:0 .9em}
@@ -85,9 +93,9 @@ nav.bar a svg{width:26px;height:26px}nav.bar a.on{color:var(--vino);font-weight:
 </style></head>
 <body>
 <header id="inicio">
-  <div class="top"><div class="tx"><b>Pide en todos los negocios</b></div></div>
+  <div class="d3" id="d3" aria-hidden="true"></div>
   <a id="ban" aria-label="Combos del día, delivery rápido, pide desde la app, tu negocio aquí"><div class="cinta" aria-hidden="true"><span>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i></span><span>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i></span></div></a>
-  <form class="bus" id="fb" role="search"><img class="pin" src="logo-b.svg?v3" alt="Burda de hambre" width="34" height="34"><input id="q" type="search" placeholder="Buscar negocio o comida…" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></form>
+  <form class="bus" id="fb" role="search"><img class="pin" src="logo-b.svg?v3" alt="Burda de hambre" width="40" height="40"><input id="q" type="search" placeholder="Buscar negocio o comida…" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></form>
 </header>
 <div class="fila" id="cats"></div>
 <div class="fila lgs" id="lgs"></div>
@@ -125,7 +133,7 @@ const coincide=g=>{ const t=norm(TXT); if(t&&!norm(g.nombre+" "+disp(g).map(p=>p
 function envio(g){ const t=TG; if(t) return "🛵 Delivery desde "+d2(t.base); const k=INFO[g.id]&&Number(INFO[g.id].km_moto); return k>0?"🛵 Delivery "+d2(k)+" por km":""; }
 const d2=x=>"$"+Number(x).toFixed(2).replace(".",",");
 let TG=null;
-function pintar(){
+function pintar(){ try{ D3.armar(); }catch(e){}
   const C=cats();
   $("cats").innerHTML=`<button class="cat${CAT?"":" on"}" data-c=""><i>🍽️</i><span>Restaurantes</span></button>`+C.map(x=>`<button class="cat${CAT==norm(x.c)?" on":""}" data-c="${esc(norm(x.c))}"><i>${emo(x.c)}</i><span>${esc(x.c)}</span></button>`).join("");
   const L=N.filter(coincide);
@@ -227,5 +235,19 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 addEventListener("pageshow",e=>{ if(e.persisted){ const p=cargar(); p&&p.catch(()=>{}); } });
 function promoDe(g){ REF.rpc("ref_info",{p_empresa:g.id}).then(x=>{ if(x&&x.ok&&x.combo){ PROMO[g.id]=x.combo; pintar();
     if(REFG) REF.rpc("ref_validar",{p_empresa:g.id,p_codigo:REFG}).then(v=>{ if(v&&v.ok){ ESP[g.id]=x.precio_codigo; pintar(); } }).catch(()=>{}); } }).catch(()=>{}); }
+/* Fotos 3D de la cabecera: SOLO URLs que la página ya descarga (fotos de productos de la ruleta/tarjetas; si faltan, portadas). Máx. 3 a la vez. Empieza después de cargar todo; se pausa si la cabecera no se ve o la pestaña está oculta. */
+const D3=(()=>{ const caja=$("d3"), hd=document.querySelector("header"); let L=[], k=0, ok=false, vis=true;
+  const fotos=()=>{ const f=[], v={}; const add=x=>{ if(x&&!v[x]){ v[x]=1; f.push(x); } };
+    N.forEach(g=>{ const p=promo(g); add(p&&p.foto); }); N.forEach(g=>disp(g).forEach(p=>add(p.foto)));
+    if(f.length<3) N.forEach(g=>add(INFO[g.id]&&INFO[g.id].fondo)); return f.slice(0,8); };
+  const sig=()=>L.length?L[(k++)%L.length]:"";
+  function armar(){ if(!ok) return; const f=fotos(); if(f.join()==L.join()&&caja.children.length) return; L=f; k=0; if(!L.length){ caja.innerHTML=""; return; }
+    caja.innerHTML="<i></i><i></i><i></i>"; [...caja.children].forEach(el=>{ el.style.backgroundImage="url('"+u(sig())+"')"; el.addEventListener("animationiteration",()=>{ el.style.backgroundImage="url('"+u(sig())+"')"; }); }); }
+  const pausa=()=>hd.classList.toggle("quieto",!vis||document.visibilityState!="visible");
+  if("IntersectionObserver" in window) new IntersectionObserver(e=>{ vis=e[0].isIntersecting; pausa(); }).observe(hd);
+  document.addEventListener("visibilitychange",pausa);
+  const go=()=>{ ok=true; armar(); }, tarde=()=>setTimeout(()=>("requestIdleCallback" in window?requestIdleCallback(go,{timeout:2500}):go()),1200);
+  document.readyState=="complete"?tarde():addEventListener("load",tarde,{once:true});
+  return {armar}; })();
 (cargar(1)||Promise.reject()).catch(()=>{ if(!N.length) $("car").innerHTML='<div class="vacio">Sin conexión. Recarga la página.</div>'; });
 </script></body></html>
