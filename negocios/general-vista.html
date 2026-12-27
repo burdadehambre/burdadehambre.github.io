@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Burda de hambre · Pide en todos los negocios</title><meta name="theme-color" content="#8e1b12">
+<script>/* modo app (Android): igual que general.html */(function(){try{var q=new URLSearchParams(location.search),C=window.Capacitor,n=C&&C.isNativePlatform&&C.isNativePlatform();if(n||(q.get("app")=="1"&&/; wv\)/.test(navigator.userAgent)))sessionStorage.setItem("bh_app","1");if(sessionStorage.getItem("bh_app")=="1")document.documentElement.classList.add("app");}catch(e){}})();</script>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fffaf3;color:#2a0a03;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+:root{--sb:env(safe-area-inset-top,0px);--vino:#8e1b12;--vino2:#5e0d08;--oro:#ffd23f;--gris:#f3ede6}
+html.app{--sb:max(28px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))}
+a{color:inherit;text-decoration:none}
+/* Cabecera de color con esquinas redondeadas abajo */
+header{position:relative;z-index:5;background:linear-gradient(160deg,var(--vino),var(--vino2));padding:calc(var(--sb) + 12px) 16px 16px;border-radius:0 0 24px 24px;box-shadow:0 6px 16px rgba(94,13,8,.28)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top img{width:44px;height:44px;display:block}
+.top .tx{color:#fff;line-height:1.2;font-size:.86rem;font-weight:600;opacity:.9}.top .tx small{display:block;opacity:.8;font-size:.8rem}.top .tx b{font-size:1.02rem}
+.bus{display:flex;align-items:center;background:#fff;border-radius:99px;padding:5px 5px 5px 18px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.bus input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:1.02rem;color:#2a0a03;padding:9px 0}
+.bus input::placeholder{color:#8a7a70}.bus input::-webkit-search-cancel-button{display:none}
+.bus button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--vino);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bus button svg{width:20px;height:20px}
+/* Banner: el MISMO de la vitrina (misma imagen/GIF animado, mismo enlace y letras), a tamaño de tarjeta grande 16:9 */
+#ban{position:relative;display:block;margin:16px 16px 0;aspect-ratio:16/9;background:#24140b;overflow:hidden;border-radius:18px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+#ban img{width:100%;height:100%;object-fit:cover;object-position:center 80%;display:block}
+#ban:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,11,6,.55) 0%,rgba(20,11,6,.15) 55%,transparent 75%),linear-gradient(90deg,rgba(20,11,6,.45),transparent 65%);pointer-events:none}
+#ban .marca{position:absolute;left:12px;top:8px;z-index:1;margin:0;line-height:0;pointer-events:none}
+#ban .marca img{width:auto;height:clamp(80px,24vw,130px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.55)) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.fila{display:flex;gap:12px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:16px}.fila::-webkit-scrollbar{display:none}
+/* Categorías */
+.cat{flex:none;scroll-snap-align:start;width:112px;border:0;background:var(--gris);border-radius:18px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:#2a0a03;cursor:pointer;border:2px solid transparent}
+.cat i{font-style:normal;font-size:2.6rem;line-height:1.15;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+.cat span{font-weight:700;font-size:.86rem;text-align:center;line-height:1.15}
+.cat.on{border-color:var(--vino);background:#fbe4dc}
+/* Logos de negocios */
+.lgs{gap:10px;padding-top:12px}
+.lg{flex:none;scroll-snap-align:start;width:72px;height:72px;border-radius:20px;background:#fff;border:1px solid #eadfd5;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:1.8rem;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.lg img{width:100%;height:100%;object-fit:contain;padding:5px;display:block}
+h2{margin:22px 16px 0;font-size:1.32rem;font-weight:800;letter-spacing:-.01em}
+.vacio{text-align:center;opacity:.75;padding:26px 16px}
+/* Tarjetas grandes */
+.car{gap:14px}
+.card{flex:none;scroll-snap-align:start;width:calc(100vw - 52px);max-width:420px}
+.card .por{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#3a2214 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:3rem}
+.card .eti{position:absolute;left:10px;top:10px;background:var(--oro);color:#3a0507;font-weight:800;font-size:.8rem;padding:5px 11px;border-radius:99px;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .pie{display:flex;gap:12px;align-items:flex-start;padding:10px 2px 2px}
+.card .clg{flex:none;width:58px;height:58px;border-radius:16px;background:#fff;border:1px solid #eadfd5;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.card .clg img{width:100%;height:100%;object-fit:contain;padding:4px;display:block}
+.card .dt{min-width:0;flex:1}
+.card .dt b{display:block;font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .dt div{font-size:.9rem;opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Promociones */
+.pro{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px 16px 4px}
+.pp{background:#fff;border:1px solid #eadfd5;border-radius:16px;overflow:hidden}
+.pp .f{aspect-ratio:4/3;background:#3a2214 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2.2rem}
+.pp .t{padding:8px 10px 10px;font-size:.86rem;line-height:1.25}.pp .t b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp .t small{display:block;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pp .t i{font-style:normal;font-weight:900;color:var(--vino)}
+#tarifa{margin:14px 16px 0;font-size:.86rem;opacity:.85;display:none}
+/* Barra inferior */
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid #eadfd5;display:grid;grid-template-columns:repeat(var(--nb,2),minmax(0,1fr));padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+nav.bar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.8rem;color:#6d5c52;padding:4px 0}
+nav.bar a svg{width:26px;height:26px}nav.bar a.on{color:var(--vino);font-weight:800}
+</style></head>
+<body>
+<header id="inicio">
+  <div class="top"><img src="logo-b.svg?v1" alt="Burda de hambre" width="44" height="44"><div class="tx">Pide en todos<br>los negocios</div></div>
+  <form class="bus" id="fb" role="search"><input id="q" type="search" placeholder="Buscar negocio o comida: arepa, pizza…" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></form>
+</header>
+<a id="ban"><img id="banimg" src="banner-ejemplo.gif" alt=""><h1 class="marca"><img src="logo-burda.svg?v2" alt="Burda de hambre" width="210" height="106"></h1></a>
+<div class="fila" id="cats"></div>
+<div class="fila lgs" id="lgs"></div>
+<h2 id="tit">Los mejores restaurantes</h2>
+<div class="fila car" id="car"><div class="vacio">Cargando…</div></div>
+<h2 id="promos">Promociones</h2>
+<div class="pro" id="pro"></div>
+<div id="tarifa"></div>
+<nav class="bar" id="bar">
+  <a href="#inicio" class="on" id="b-ini"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.2V20a1 1 0 0 0 1 1h5.5v-6h5v6H20a1 1 0 0 0 1-1v-9.8z"/></svg>Inicio</a>
+  <a href="#promos" id="b-pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5 15.5 8.5"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg>Promociones</a>
+</nav>
+<script src="../referidos/comun.js?v5"></script>
+<script>
+const $=id=>document.getElementById(id), esc=REF.esc;
+const Q=new URLSearchParams(location.search);
+/* Referido escondido: igual que general.html (se guarda en el teléfono y no se muestra). */
+let REFC=(Q.get("ref")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12), REFG="";
+try{ if(REFC.length>=4){ localStorage.setItem("lc_ref",REFC); REFC=""; Q.delete("ref"); const qs=Q.toString(); history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")); } REFG=localStorage.getItem("lc_ref")||""; }catch(e){ REFG=REFC; }
+const ESP={}, PROMO={}, INFO={};
+let N=[], TXT="", CAT="";
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const enlace=(n,p)=>"./?n="+encodeURIComponent(n)+"&via=general&v=10"+(p?"&p="+encodeURIComponent(p):"")+(REFC?"&ref="+encodeURIComponent(REFC):"");
+const precio=p=>{ const v=parseFloat(String(p||"").replace(",",".")); return v>0?"$"+v.toFixed(2):""; };
+const u=x=>esc(x).replace(/'/g,"");
+const disp=g=>(g.productos||[]).filter(p=>!p.agotado||p.agotado==="False");
+function promo(g){ const P=disp(g); const k=PROMO[g.id];
+  return (k&&P.find(p=>norm(p.nombre)==norm(k)))||P.find(p=>p.foto&&/combo|promo/i.test(p.cat+" "+p.nombre))||P.find(p=>p.foto)||P[0]||null; }
+const EMO=[[/combo|promo/,"🍔"],[/bebida|refresco|jugo|batido|cafe/,"🥤"],[/pollo|parrill|asado|grill/,"🍗"],[/pizza/,"🍕"],[/arepa|empanada/,"🫓"],[/postre|dulce|helado|torta/,"🍰"],[/hamburg/,"🍔"],[/perro|hot ?dog/,"🌭"],[/desayuno/,"🍳"],[/chin|arroz|sushi/,"🍜"],[/ensalada|vegeta/,"🥗"],[/plato|almuerzo|fuerte|menu/,"🍛"]];
+const emo=c=>{ const n=norm(c); for(const [r,e] of EMO) if(r.test(n)) return e; return "🍽️"; };
+/* Categorías reales: las de los productos de los negocios activos (más usadas primero). «Restaurantes» = todos. */
+function cats(){ const m={}; N.forEach(g=>{ const v={}; disp(g).forEach(p=>{ const c=String(p.cat||"").trim(); if(!c) return; const k=norm(c); if(v[k]) return; v[k]=1; (m[k]=m[k]||{c,n:0}).n++; }); });
+  return Object.values(m).sort((a,b)=>b.n-a.n||a.c.localeCompare(b.c)); }
+const coincide=g=>{ const t=norm(TXT); if(t&&!norm(g.nombre+" "+disp(g).map(p=>p.nombre+" "+p.cat).join(" ")).includes(t)) return false; if(CAT&&!disp(g).some(p=>norm(p.cat)==CAT)) return false; return true; };
+function envio(g){ const t=TG; if(t) return "🛵 Delivery desde "+d2(t.base); const k=INFO[g.id]&&Number(INFO[g.id].km_moto); return k>0?"🛵 Delivery "+d2(k)+" por km":""; }
+const d2=x=>"$"+Number(x).toFixed(2).replace(".",",");
+let TG=null;
+function pintar(){
+  const C=cats();
+  $("cats").innerHTML=`<button class="cat${CAT?"":" on"}" data-c=""><i>🍽️</i><span>Restaurantes</span></button>`+C.map(x=>`<button class="cat${CAT==norm(x.c)?" on":""}" data-c="${esc(norm(x.c))}"><i>${emo(x.c)}</i><span>${esc(x.c)}</span></button>`).join("");
+  const L=N.filter(coincide);
+  $("lgs").innerHTML=L.map(g=>`<a class="lg" data-n="${esc(g.id)}" href="${enlace(g.id)}" title="${esc(g.nombre)}">${g.logo?`<img src="${esc(g.logo)}" alt="${esc(g.nombre)}" loading="lazy">`:"🏪"}</a>`).join("");
+  $("lgs").style.display=L.length?"":"none";
+  $("tit").textContent=CAT?(C.find(x=>norm(x.c)==CAT)||{c:""}).c:(TXT?"Resultados":"Los mejores restaurantes");
+  $("car").innerHTML=L.length?L.map(g=>{ const p=promo(g), por=(INFO[g.id]&&INFO[g.id].fondo)||(p&&p.foto)||"", e=envio(g);
+    const pr=p?(ESP[g.id]&&norm(p.nombre)==norm(PROMO[g.id])?precio(ESP[g.id]):precio(p.precio)):"";
+    return `<a class="card" data-n="${esc(g.id)}" href="${enlace(g.id)}"><div class="por" style="${por?`background-image:url('${u(por)}')`:""}">${por?"":"🍽️"}${p?`<span class="eti">⭐ ${esc(p.nombre)}${pr?" · "+pr:""}</span>`:""}</div>
+      <div class="pie"><div class="clg">${g.logo?`<img src="${esc(g.logo)}" alt="" loading="lazy">`:"🏪"}</div><div class="dt"><b>${esc(g.nombre)}</b>${e?`<div>${e}</div>`:""}<div>${disp(g).length} producto${disp(g).length==1?"":"s"} en el menú</div></div></div></a>`; }).join("")
+    :`<div class="vacio">${N.length?"No encontramos eso. Prueba con otra palabra.":"Todavía no hay negocios activos."}</div>`;
+  const P=L.map(g=>[g,promo(g)]).filter(x=>x[1]);
+  $("pro").innerHTML=P.map(([g,p])=>{ const es=ESP[g.id]&&norm(p.nombre)==norm(PROMO[g.id]);
+    return `<a class="pp" data-n="${esc(g.id)}" href="${enlace(g.id,p.nombre)}"><div class="f" style="${p.foto?`background-image:url('${u(p.foto)}')`:""}">${p.foto?"":emo(p.cat)}</div><div class="t"><b>${esc(p.nombre)}</b><small>${esc(g.nombre)}</small><i>${es?precio(ESP[g.id]):precio(p.precio)}</i>${es?` <s style="opacity:.6">${precio(p.precio)}</s>`:""}</div></a>`; }).join("");
+  $("promos").style.display=$("pro").style.display=P.length?"":"none"; $("b-pro").style.display=P.length?"":"none";
+  $("bar").style.setProperty("--nb",P.length?2:1);
+}
+$("cats").onclick=e=>{ const b=e.target.closest(".cat"); if(!b) return; CAT=b.dataset.c; pintar(); };
+$("q").oninput=e=>{ TXT=e.target.value; pintar(); };
+$("fb").onsubmit=e=>{ e.preventDefault(); $("q").blur(); $("tit").scrollIntoView({block:"start"}); };
+/* Barra inferior: marca la sección visible */
+addEventListener("scroll",()=>{ const p=$("promos"); const en=p.style.display!="none"&&p.getBoundingClientRect().top<innerHeight*.5; $("b-ini").classList.toggle("on",!en); $("b-pro").classList.toggle("on",en); },{passive:true});
+$("b-ini").onclick=e=>{ e.preventDefault(); scrollTo({top:0,behavior:"smooth"}); };
+REF.rpc("mt_tarifa_general",{}).then(t=>{ if(!t||!t.ok) return; TG=t; $("tarifa").textContent="🛵 Delivery: "+d2(t.base)+" hasta "+t.km_incluidos+" km · +"+d2(t.por_km)+" por cada km extra"; $("tarifa").style.display="block"; pintar(); }).catch(()=>{});
+REF.rpc("mt_banner",{}).then(b=>{ const a=$("ban"); if(b&&b.url){ $("banimg").src=b.url; if(b.link){ a.href=b.link; a.target="_blank"; a.rel="noopener"; } } }).catch(()=>{});
+/* Se pone al día sola (cada 25 s y al volver al frente), igual que general.html */
+let HU="", PEND=false; const ref1={};
+const huN=g=>JSON.stringify(g);
+function cargar(ya){ if((!ya&&document.visibilityState!="visible")||PEND) return; PEND=true;
+  return REF.rpc("mt_catalogo",{}).then(r=>{ PEND=false; r=Array.isArray(r)?r:[]; const h=JSON.stringify(r); if(h===HU) return; const viejo={}; N.forEach(g=>viejo[g.id]=huN(g));
+    HU=h; N=r; N.forEach(g=>{ if(viejo[g.id]&&viejo[g.id]!==huN(g)){ try{ sessionStorage.removeItem("mt_info_"+g.id); }catch(e){} portada(g); } }); pintar(); N.forEach(g=>{ if(!ref1[g.id]){ ref1[g.id]=1; promoDe(g); portada(g); } }); },e=>{ PEND=false; throw e; }); }
+/* Portada y delivery del negocio (solo lectura de mt_info; no se guarda copia) */
+function portada(g){ REF.rpc("mt_info",{p_id:g.id}).then(x=>{ const a=x&&x.ok&&x.ajustes||{}; INFO[g.id]={fondo:a.fondo||"",km_moto:a.km_moto}; pintar(); }).catch(()=>{}); }
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[data-n]"); if(a) try{ sessionStorage.removeItem("mt_info_"+a.getAttribute("data-n")); }catch(x){} },true);
+setInterval(()=>{ const p=cargar(); p&&p.catch(()=>{}); },25000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState=="visible"){ const p=cargar(); p&&p.catch(()=>{}); } });
+addEventListener("pageshow",e=>{ if(e.persisted){ const p=cargar(); p&&p.catch(()=>{}); } });
+function promoDe(g){ REF.rpc("ref_info",{p_empresa:g.id}).then(x=>{ if(x&&x.ok&&x.combo){ PROMO[g.id]=x.combo; pintar();
+    if(REFG) REF.rpc("ref_validar",{p_empresa:g.id,p_codigo:REFG}).then(v=>{ if(v&&v.ok){ ESP[g.id]=x.precio_codigo; pintar(); } }).catch(()=>{}); } }).catch(()=>{}); }
+(cargar(1)||Promise.reject()).catch(()=>{ if(!N.length) $("car").innerHTML='<div class="vacio">Sin conexión. Recarga la página.</div>'; });
+</script></body></html>
