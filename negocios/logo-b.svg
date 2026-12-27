@@ -1,1 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="B"><defs><linearGradient id="bh-g" gradientUnits="userSpaceOnUse" x1="20" y1="14" x2="80" y2="86"><stop offset="0" stop-color="#a8261b"/><stop offset="1" stop-color="#6a0f08"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="#fff"/><mask id="bh-m" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><rect x="40" y="27.5" width="16" height="9" fill="#000"/><circle cx="56" cy="32" r="4.5" fill="#000"/><rect x="40" y="57.5" width="18" height="15" fill="#000"/><circle cx="58" cy="65" r="7.5" fill="#000"/><circle cx="78" cy="59" r="5.6" fill="#000"/><circle cx="79.5" cy="68.5" r="5.6" fill="#000"/><circle cx="77" cy="77.5" r="5" fill="#000"/></mask><g transform="translate(-1.5 0)"><g mask="url(#bh-m)" fill="url(#bh-g)"><rect x="24" y="16" width="32" height="32" rx="5"/><rect x="24" y="16" width="20" height="68" rx="5"/><circle cx="56" cy="32" r="16"/><rect x="24" y="46" width="34" height="38" rx="5"/><circle cx="58" cy="65" r="19"/><rect x="40" y="16" width="16" height="32"/><rect x="40" y="46" width="18" height="38"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100" role="img" aria-label="B">
+<defs>
+<radialGradient id="bp-pin" cx="36" cy="28" r="62" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ef4a37"/><stop offset=".42" stop-color="#b81f16"/><stop offset=".8" stop-color="#7c0f0a"/><stop offset="1" stop-color="#560806"/></radialGradient>
+<linearGradient id="bp-canto" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a0605"/><stop offset="1" stop-color="#2a0302"/></linearGradient>
+<linearGradient id="bp-brillo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="bp-cara" gradientUnits="userSpaceOnUse" x1="24" y1="16" x2="76" y2="86"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fbf4ea"/><stop offset="1" stop-color="#e9dac6"/></linearGradient>
+<linearGradient id="bp-ext" gradientUnits="userSpaceOnUse" x1="24" y1="16" x2="80" y2="88"><stop offset="0" stop-color="#d9c2a5"/><stop offset="1" stop-color="#9c7f60"/></linearGradient>
+<radialGradient id="bp-esp" cx="38" cy="24" r="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="bp-dif" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<filter id="bp-dif2" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<mask id="bp-m" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><rect x="40" y="27.5" width="16" height="9" fill="#000"/><circle cx="56" cy="32" r="4.5" fill="#000"/><rect x="40" y="57.5" width="18" height="15" fill="#000"/><circle cx="58" cy="65" r="7.5" fill="#000"/><circle cx="78" cy="59" r="5.6" fill="#000"/><circle cx="79.5" cy="68.5" r="5.6" fill="#000"/><circle cx="77" cy="77.5" r="5" fill="#000"/></mask>
+<g id="bp-b"><g mask="url(#bp-m)"><rect x="24" y="16" width="32" height="32" rx="5"/><rect x="24" y="16" width="20" height="68" rx="5"/><circle cx="56" cy="32" r="16"/><rect x="24" y="46" width="34" height="38" rx="5"/><circle cx="58" cy="65" r="19"/><rect x="40" y="16" width="16" height="32"/><rect x="40" y="46" width="18" height="38"/></g></g>
+<path id="bp-p" d="M50 9.5C30.4 9.5 17 24 17 42.5C17 63.8 40.6 79.6 50 90C59.4 79.6 83 63.8 83 42.5C83 24 69.6 9.5 50 9.5Z"/>
+<clipPath id="bp-cb"><use xlink:href="#bp-b"/></clipPath>
+</defs>
+<ellipse cx="51" cy="93.5" rx="15" ry="3.2" fill="#000" opacity=".32" filter="url(#bp-dif2)"/>
+<use xlink:href="#bp-p" transform="translate(1.6 2)" fill="url(#bp-canto)"/>
+<use xlink:href="#bp-p" fill="url(#bp-pin)"/>
+<path d="M50 12.5C33.5 12.5 21.5 24.5 20.6 39.5C27 27.5 38 21.5 50 21.5S73 27.5 79.4 39.5C78.5 24.5 66.5 12.5 50 12.5Z" fill="url(#bp-brillo)"/>
+<g transform="translate(49.4 41.6) scale(.6) translate(-50 -50)">
+<use xlink:href="#bp-b" transform="translate(4 5)" fill="#2a0302" opacity=".55" filter="url(#bp-dif)"/>
+<use xlink:href="#bp-b" transform="translate(3 3.6)" fill="#7d6247"/>
+<use xlink:href="#bp-b" transform="translate(2.4 2.9)" fill="url(#bp-ext)"/>
+<use xlink:href="#bp-b" transform="translate(1.8 2.2)" fill="url(#bp-ext)"/>
+<use xlink:href="#bp-b" transform="translate(1.2 1.45)" fill="url(#bp-ext)"/>
+<use xlink:href="#bp-b" transform="translate(.6 .72)" fill="url(#bp-ext)"/>
+<use xlink:href="#bp-b" fill="url(#bp-cara)"/>
+<g clip-path="url(#bp-cb)"><ellipse cx="38" cy="24" rx="26" ry="15" fill="url(#bp-esp)"/><rect x="20" y="78" width="70" height="10" fill="#c9b192" opacity=".35"/></g>
+</g>
+</svg>

@@ -13,10 +13,11 @@ a{color:inherit;text-decoration:none}
 header{position:relative;z-index:5;overflow:hidden;isolation:isolate;background:radial-gradient(120% 90% at 50% 45%,#1a1a1a 0,#0a0a0a 55%,#000 100%);padding:calc(var(--sb) + 12px) 16px 16px;border-radius:0 0 24px 24px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 /* Raya diagonal suave como la del banner original, detrás del contenido (a la derecha, lejos de la B) */
 header::before{content:"";position:absolute;z-index:-1;top:-20px;bottom:-20px;right:58px;width:26px;background:linear-gradient(180deg,rgba(255,210,63,.0),rgba(255,210,63,.34) 30%,rgba(255,210,63,.34) 70%,rgba(255,210,63,0));transform:skewX(-24deg);pointer-events:none}
-.top{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:2px 0 14px}
 .top img{width:44px;height:44px;display:block}
 .top .tx{color:#fff;line-height:1.2;font-size:.86rem;font-weight:600;opacity:.9}.top .tx small{display:block;opacity:.8;font-size:.8rem}.top .tx b{font-size:1.02rem}
-.bus{position:relative;z-index:1;display:flex;align-items:center;background:#fff;border-radius:99px;padding:5px 5px 5px 18px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.bus{position:relative;z-index:1;display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:5px 5px 5px 10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.bus .pin{flex:none;width:34px;height:34px;display:block;margin-top:-2px}
 .bus input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:1.02rem;color:#2a0a03;padding:9px 0}
 .bus input::placeholder{color:#8a7a70}.bus input::-webkit-search-cancel-button{display:none}
 .bus button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--vino);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -84,9 +85,9 @@ nav.bar a svg{width:26px;height:26px}nav.bar a.on{color:var(--vino);font-weight:
 </style></head>
 <body>
 <header id="inicio">
-  <div class="top"><img src="logo-b.svg?v2" alt="B" width="44" height="44"><div class="tx">Pide en todos<br>los negocios</div></div>
+  <div class="top"><div class="tx"><b>Pide en todos los negocios</b></div></div>
   <a id="ban" aria-label="Combos del día, delivery rápido, pide desde la app, tu negocio aquí"><div class="cinta" aria-hidden="true"><span>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i></span><span>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i></span></div></a>
-  <form class="bus" id="fb" role="search"><input id="q" type="search" placeholder="Buscar negocio o comida: arepa, pizza…" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></form>
+  <form class="bus" id="fb" role="search"><img class="pin" src="logo-b.svg?v3" alt="Burda de hambre" width="34" height="34"><input id="q" type="search" placeholder="Buscar negocio o comida…" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></form>
 </header>
 <div class="fila" id="cats"></div>
 <div class="fila lgs" id="lgs"></div>
