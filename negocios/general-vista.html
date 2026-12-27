@@ -10,7 +10,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 html.app{--sb:max(28px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))}
 a{color:inherit;text-decoration:none}
 /* Cabecera de color con esquinas redondeadas abajo */
-header{position:relative;z-index:5;background:linear-gradient(160deg,var(--vino),var(--vino2));padding:calc(var(--sb) + 12px) 16px 16px;border-radius:0 0 26px 26px;box-shadow:0 6px 18px rgba(94,13,8,.22)}
+header{position:relative;z-index:5;background:linear-gradient(160deg,var(--vino),var(--vino2));padding:calc(var(--sb) + 12px) 16px 0;border-radius:0;box-shadow:0 6px 18px rgba(94,13,8,.22)}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .top img{width:44px;height:44px;display:block}
 .top .tx{color:#fff;line-height:1.2;font-size:.86rem;font-weight:600;opacity:.9}.top .tx small{display:block;opacity:.8;font-size:.8rem}.top .tx b{font-size:1.02rem}
@@ -19,12 +19,13 @@ header{position:relative;z-index:5;background:linear-gradient(160deg,var(--vino)
 .bus input::placeholder{color:#8a7a70}.bus input::-webkit-search-cancel-button{display:none}
 .bus button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--vino);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .bus button svg{width:20px;height:20px}
-/* Banner: el MISMO de la vitrina (misma imagen/GIF animado, enlace y letras), integrado DENTRO de la cabecera: sin sombra ni segunda tarjeta */
-#ban{position:relative;display:block;margin:14px 0 0;aspect-ratio:16/9;background:var(--vino2);overflow:hidden;border-radius:16px;box-shadow:none;border:0}
-#ban img{width:100%;height:100%;object-fit:cover;object-position:center 80%;display:block}
-#ban:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,11,6,.55) 0%,rgba(20,11,6,.15) 55%,transparent 75%),linear-gradient(90deg,rgba(20,11,6,.45),transparent 65%);pointer-events:none}
-#ban .marca{position:absolute;left:12px;top:8px;z-index:1;margin:0;line-height:0;pointer-events:none}
-#ban .marca img{width:auto;height:clamp(74px,22vw,124px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.55)) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+/* Franja amarilla en movimiento (la misma del banner: texto, colores y ritmo: las 4 frases pasan cada 1,68 s), a todo el ancho; la cabecera termina con ella */
+#ban{display:block;margin:14px -16px 0;background:var(--oro);color:#3a0507;overflow:hidden;white-space:nowrap;border-bottom:3px solid #6e0f09;line-height:1}
+#ban .cinta{display:inline-flex;animation:bh-cinta 3.36s linear infinite;will-change:transform}
+#ban .cinta span{flex:none;font-weight:800;font-size:1.18rem;letter-spacing:.01em;padding:11px 0}
+#ban .cinta i{font-style:normal;padding:0 .9em}
+@keyframes bh-cinta{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#ban .cinta{animation-duration:12s}}
 .fila{display:flex;gap:12px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:16px}.fila::-webkit-scrollbar{display:none}
 /* Categorías */
 .cat{flex:none;scroll-snap-align:start;width:112px;border:0;background:var(--gris);border-radius:18px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:#2a0a03;cursor:pointer;border:2px solid transparent}
@@ -62,9 +63,9 @@ nav.bar a svg{width:26px;height:26px}nav.bar a.on{color:var(--vino);font-weight:
 </style></head>
 <body>
 <header id="inicio">
-  <div class="top"><img src="logo-b.svg?v1" alt="Burda de hambre" width="44" height="44"><div class="tx">Pide en todos<br>los negocios</div></div>
+  <div class="top"><img src="logo-b.svg?v2" alt="B" width="44" height="44"><div class="tx">Pide en todos<br>los negocios</div></div>
   <form class="bus" id="fb" role="search"><input id="q" type="search" placeholder="Buscar negocio o comida: arepa, pizza…" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></form>
-  <a id="ban"><img id="banimg" src="banner-ejemplo.gif" alt=""><h1 class="marca"><img src="logo-burda.svg?v2" alt="Burda de hambre" width="210" height="106"></h1></a>
+  <a id="ban" aria-label="Combos del día, delivery rápido, pide desde la app, tu negocio aquí"><div class="cinta" aria-hidden="true"><span>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i></span><span>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i></span></div></a>
 </header>
 <div class="fila" id="cats"></div>
 <div class="fila lgs" id="lgs"></div>
@@ -127,7 +128,8 @@ $("fb").onsubmit=e=>{ e.preventDefault(); $("q").blur(); $("tit").scrollIntoView
 addEventListener("scroll",()=>{ const p=$("promos"); const en=p.style.display!="none"&&p.getBoundingClientRect().top<innerHeight*.5; $("b-ini").classList.toggle("on",!en); $("b-pro").classList.toggle("on",en); },{passive:true});
 $("b-ini").onclick=e=>{ e.preventDefault(); scrollTo({top:0,behavior:"smooth"}); };
 REF.rpc("mt_tarifa_general",{}).then(t=>{ if(!t||!t.ok) return; TG=t; $("tarifa").textContent="🛵 Delivery: "+d2(t.base)+" hasta "+t.km_incluidos+" km · +"+d2(t.por_km)+" por cada km extra"; $("tarifa").style.display="block"; pintar(); }).catch(()=>{});
-REF.rpc("mt_banner",{}).then(b=>{ const a=$("ban"); if(b&&b.url){ $("banimg").src=b.url; if(b.link){ a.href=b.link; a.target="_blank"; a.rel="noopener"; } } }).catch(()=>{});
+/* La franja usa el enlace del banner si el negocio puso uno (la imagen ya no se muestra) */
+REF.rpc("mt_banner",{}).then(b=>{ const a=$("ban"); if(b&&b.url&&b.link){ a.href=b.link; a.target="_blank"; a.rel="noopener"; } }).catch(()=>{});
 /* Se pone al día sola (cada 25 s y al volver al frente), igual que general.html */
 let HU="", PEND=false; const ref1={};
 const huN=g=>JSON.stringify(g);
