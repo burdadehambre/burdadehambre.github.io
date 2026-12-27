@@ -1,0 +1,17 @@
+{
+  "appId": "com.burdadehambre.control",
+  "appName": "Burda Control",
+  "webDir": "www",
+  "server": {
+    "url": "https://burdadehambre.github.io/negocios/pantallas.html?app=1",
+    "errorPath": "offline.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "useLegacyBridge": true,
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": false }
+  }
+}
