@@ -17,8 +17,11 @@ header::before{content:"";position:absolute;z-index:-1;top:-20px;bottom:-20px;ri
 header.quieto::before,header.quieto .d3 i{animation-play-state:paused}
 /* Fotos de comida que salen de la pantalla hacia el usuario (solo transform/opacity; no tapan raya ni buscador; no reciben toques) */
 .d3{position:relative;z-index:0;height:112px;margin:0 -16px 6px;perspective:520px;perspective-origin:50% 60%;pointer-events:none}
-.d3 i{position:absolute;top:14px;width:80px;height:80px;margin-left:-40px;border-radius:50%;background:#222 center/cover no-repeat;box-shadow:0 10px 22px rgba(0,0,0,.6),0 0 0 2px rgba(255,210,63,.55);opacity:0;transform:translate3d(0,10px,-380px) scale(.5);animation:bh-sale 5.4s cubic-bezier(.35,.1,.3,1) infinite;will-change:transform,opacity;backface-visibility:hidden}
-.d3 i:nth-child(1){left:22%;--g:-7deg}.d3 i:nth-child(2){left:50%;top:6px;--g:5deg;animation-delay:-1.8s}.d3 i:nth-child(3){left:77%;--g:-4deg;animation-delay:-3.6s}
+.d3 i{position:absolute;top:10px;width:90px;height:90px;margin-left:-45px;background:transparent center/cover no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 55%,rgba(0,0,0,.6) 78%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,rgba(0,0,0,.6) 78%,transparent 100%);opacity:0;transform:translate3d(0,10px,-380px) scale(.5);animation:bh-sale 5.4s cubic-bezier(.35,.1,.3,1) infinite;will-change:transform,opacity;backface-visibility:hidden}
+.d3 i.lg{background-size:contain;-webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent 100%);mask-image:radial-gradient(closest-side,#000 74%,transparent 100%)}
+.d3 i:nth-child(1){left:44%;--g:-7deg}.d3 i:nth-child(2){left:65%;top:2px;--g:5deg;animation-delay:-1.8s}.d3 i:nth-child(3){left:86%;--g:-4deg;animation-delay:-3.6s}
+/* Logo grande (pin 3D con la B mordida) a la izquierda, encima de la franja; las fotos 3D salen a su derecha */
+.marca{position:absolute;z-index:3;left:14px;top:calc(var(--sb) + 12px + 20px);width:76px;height:76px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));pointer-events:none}
 @keyframes bh-sale{0%{opacity:0;transform:translate3d(0,14px,-380px) scale(.5) rotate(calc(var(--g)*-1))}22%{opacity:1}55%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0)}82%{opacity:.85}100%{opacity:0;transform:translate3d(0,-6px,170px) scale(1.18) rotate(var(--g))}}
 @media (prefers-reduced-motion:reduce){header::before{animation:none}.d3 i{animation:none;opacity:.9;transform:none}}
 .top{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:2px 0 14px}
@@ -30,9 +33,9 @@ header.quieto::before,header.quieto .d3 i{animation-play-state:paused}
 .bus input::placeholder{color:#8a7a70}.bus input::-webkit-search-cancel-button{display:none}
 .bus button{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--vino);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .bus button svg{width:20px;height:20px}
-/* Raya amarilla que cruza el medio de la cabecera de lado a lado (como en el banner GIF), con el texto en movimiento (mismo ritmo: 4 frases cada 1,68 s) */
+/* Raya amarilla que cruza el medio de la cabecera de lado a lado (como en el banner GIF), con el texto en movimiento (~30% más lenta que el GIF: 4 frases cada 2,4 s) */
 #ban{position:relative;z-index:2;display:block;margin:0 -16px 16px;background:var(--oro);color:#1a0303;overflow:hidden;white-space:nowrap;line-height:1;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 12px rgba(0,0,0,.45)}
-#ban .cinta{display:inline-flex;animation:bh-cinta 3.36s linear infinite;will-change:transform}
+#ban .cinta{display:inline-flex;animation:bh-cinta 4.8s linear infinite;will-change:transform}
 #ban .cinta span{flex:none;font-weight:800;font-size:1.12rem;letter-spacing:.02em;padding:10px 0}
 #ban .cinta i{font-style:normal;padding:0 .9em}
 @keyframes bh-cinta{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -93,6 +96,7 @@ nav.bar a svg{width:26px;height:26px}nav.bar a.on{color:var(--vino);font-weight:
 </style></head>
 <body>
 <header id="inicio">
+  <img class="marca" src="logo-b.svg?v3" alt="Burda de hambre" width="76" height="76">
   <div class="d3" id="d3" aria-hidden="true"></div>
   <a id="ban" aria-label="Combos del día, delivery rápido, pide desde la app, tu negocio aquí"><div class="cinta" aria-hidden="true"><span>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i></span><span>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i>COMBOS DEL DÍA<i>•</i>DELIVERY RÁPIDO<i>•</i>PIDE DESDE LA APP<i>•</i>TU NEGOCIO AQUÍ<i>•</i></span></div></a>
   <form class="bus" id="fb" role="search"><img class="pin" src="logo-b.svg?v3" alt="Burda de hambre" width="40" height="40"><input id="q" type="search" placeholder="Buscar negocio o comida…" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></form>
@@ -237,12 +241,32 @@ function promoDe(g){ REF.rpc("ref_info",{p_empresa:g.id}).then(x=>{ if(x&&x.ok&&
     if(REFG) REF.rpc("ref_validar",{p_empresa:g.id,p_codigo:REFG}).then(v=>{ if(v&&v.ok){ ESP[g.id]=x.precio_codigo; pintar(); } }).catch(()=>{}); } }).catch(()=>{}); }
 /* Fotos 3D de la cabecera: SOLO URLs que la página ya descarga (fotos de productos de la ruleta/tarjetas; si faltan, portadas). Máx. 3 a la vez. Empieza después de cargar todo; se pausa si la cabecera no se ve o la pestaña está oculta. */
 const D3=(()=>{ const caja=$("d3"), hd=document.querySelector("header"); let L=[], k=0, ok=false, vis=true;
-  const fotos=()=>{ const f=[], v={}; const add=x=>{ if(x&&!v[x]){ v[x]=1; f.push(x); } };
-    N.forEach(g=>{ const p=promo(g); add(p&&p.foto); }); N.forEach(g=>disp(g).forEach(p=>add(p.foto)));
-    if(f.length<3) N.forEach(g=>add(INFO[g.id]&&INFO[g.id].fondo)); return f.slice(0,8); };
-  const sig=()=>L.length?L[(k++)%L.length]:"";
-  function armar(){ if(!ok) return; const f=fotos(); if(f.join()==L.join()&&caja.children.length) return; L=f; k=0; if(!L.length){ caja.innerHTML=""; return; }
-    caja.innerHTML="<i></i><i></i><i></i>"; [...caja.children].forEach(el=>{ el.style.backgroundImage="url('"+u(sig())+"')"; el.addEventListener("animationiteration",()=>{ el.style.backgroundImage="url('"+u(sig())+"')"; }); }); }
+  /* Comida de relleno (solo si hay menos de 8 fotos distintas). Se piden una a una, cuando les toca salir. */
+  const EXTRA=["arepa","hamburguesa","pizza","pollo","perro","bebida"].map(n=>"img-3d/"+n+".webp");
+  /* Lista automática: TODAS las fotos de productos de todos los negocios + promos + portadas, intercalando el logo de cada negocio (cada negocio nuevo entra solo) */
+  const fotos=()=>{ const f=[], lg=[], v={}; const add=(x,a)=>{ if(x&&!v[x]){ v[x]=1; a.push(x); } };
+    N.forEach(g=>{ const p=promo(g); add(p&&p.foto,f); }); N.forEach(g=>disp(g).forEach(p=>add(p.foto,f)));
+    N.forEach(g=>add(INFO[g.id]&&INFO[g.id].fondo,f)); N.forEach(g=>add(g.logo,lg));
+    if(f.length<8) EXTRA.forEach(x=>add(x,f));
+    const r=[]; let j=0; f.forEach((x,i)=>{ r.push({s:x}); if(i%2==1&&lg.length) r.push({s:lg[(j++)%lg.length],l:1}); });
+    for(;j<lg.length;j++) r.push({s:lg[j],l:1}); return r; };
+  const sig=()=>L.length?L[(k++)%L.length]:null;
+  /* Logos: si el PNG trae fondo blanco liso, se le quita en el teléfono (canvas); si no se puede, se usa tal cual con borde desvanecido */
+  const LIMPIO={};
+  const limpiar=src=>{ if(src in LIMPIO) return; LIMPIO[src]=""; const im=new Image(); im.crossOrigin="anonymous";
+    im.onload=()=>{ try{ const S=180, sc=Math.min(S/im.width,S/im.height), w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc));
+      const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"); x.drawImage(im,0,0,w,h); const d=x.getImageData(0,0,w,h), a=d.data;
+      const bl=i=>a[i+3]>200&&a[i]>232&&a[i+1]>232&&a[i+2]>232; if(![0,(w-1)*4,(h-1)*w*4,((h-1)*w+w-1)*4].every(bl)) return;
+      const vis=new Uint8Array(w*h), pila=[]; for(let i=0;i<w;i++){ pila.push(i,(h-1)*w+i); } for(let j=0;j<h;j++){ pila.push(j*w,j*w+w-1); }
+      while(pila.length){ const q=pila.pop(); if(vis[q]) continue; vis[q]=1; if(!bl(q*4)) continue; a[q*4+3]=0; const px=q%w;
+        if(px>0) pila.push(q-1); if(px<w-1) pila.push(q+1); if(q>=w) pila.push(q-w); if(q<w*(h-1)) pila.push(q+w); }
+      x.putImageData(d,0,0); LIMPIO[src]=c.toDataURL("image/png"); }catch(e){} };
+    im.src=src; };
+  const pon=el=>{ const x=sig(); if(!x) return; el.classList.toggle("lg",!!x.l); el.style.backgroundImage="url('"+(x.l&&LIMPIO[x.s]?LIMPIO[x.s]:u(x.s))+"')";
+    const n=L[k%L.length]; if(n){ const im=new Image(); im.src=n.s; } };
+  function armar(){ if(!ok) return; const f=fotos(), h=f.map(x=>x.s).join(); if(h==L.map(x=>x.s).join()&&caja.children.length) return; L=f; k=0; if(!L.length){ caja.innerHTML=""; return; }
+    L.forEach(x=>{ if(x.l) limpiar(x.s); });
+    caja.innerHTML="<i></i><i></i><i></i>"; [...caja.children].forEach(el=>{ pon(el); el.addEventListener("animationiteration",()=>pon(el)); }); }
   const pausa=()=>hd.classList.toggle("quieto",!vis||document.visibilityState!="visible");
   if("IntersectionObserver" in window) new IntersectionObserver(e=>{ vis=e[0].isIntersecting; pausa(); }).observe(hd);
   document.addEventListener("visibilitychange",pausa);
