@@ -18,25 +18,31 @@ a.s{color:#ffd23f;font-weight:700}small{display:block;opacity:.7;margin-top:14px
 <p style="margin-top:18px"><a class="s" id="web" href="../negocios/general.html">Prefiero ver el menú en la web</a></p></div>
 </div>
 <script>
-/* Enlace de cada referido (2026-12-25): /r/?c=CODIGO.
-   Android: descarga de inmediato el APK que trae su referido escondido (/r/CODIGO.apk).
-   iPhone / computadora (o si ese APK aún no existe): abre la vitrina web con el referido guardado. */
+/* Enlace de cada afiliado: /r/?c=CODIGO (v2, 2026-12-27).
+   Android: descarga de inmediato la app que trae al afiliado escondido. El archivo se llama siempre
+   BurdaDeHambre.apk (r/CODIGO/BurdaDeHambre.apk); si aún no existe se usa r/CODIGO.apk (los viejos).
+   iPhone / computadora (o si su APK aún no está hecho): abre la vitrina web con el referido guardado (lc_ref).
+   El cliente no ve el código: se quita de la barra y no aparece en ningún texto ni en el nombre del archivo. */
 (function(){
   var q=new URLSearchParams(location.search);
   var c=String(q.get("c")||q.get("ref")||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(!(c.length>=4&&c.length<=12)) c="";
-  try{ if(c){ localStorage.setItem("lc_ref",c); } }catch(e){}
-  // Siempre la vitrina general (todos los negocios); el referido viaja en ?ref= y queda en lc_ref (mismo origen)
-  var web="../negocios/general.html"+(c?"?ref="+encodeURIComponent(c):"");
+  var ok=false; try{ if(c){ localStorage.setItem("lc_ref",c); ok=localStorage.getItem("lc_ref")==c; } }catch(e){}
+  // Siempre la vitrina general; el referido ya está en lc_ref (mismo origen), así que no viaja en la dirección.
+  // Solo si el teléfono no deja guardar, va en ?ref= (general.html lo guarda y lo quita de la barra al instante).
+  var web="../negocios/general.html"+(c&&!ok?"?ref="+encodeURIComponent(c):"");
   document.getElementById("web").href=web;
-  // Quitar el código de la barra de direcciones
   try{ history.replaceState(null,"",location.pathname); }catch(e){}
   var android=/Android/i.test(navigator.userAgent);
   if(!android){ location.replace(web); return; }
-  var apk=c?c+".apk":"BurdaDeHambre.apk";
+  var apk="BurdaDeHambre.apk";
   function bajar(){ location.href=apk; }
   function listo(){ document.getElementById("t").textContent="Tu descarga empezó. Instala la app y pide desde ahí."; document.getElementById("pasos").style.display="block"; document.getElementById("bajar").href=apk; document.getElementById("bajar").onclick=function(e){ e.preventDefault(); bajar(); }; bajar(); }
   if(!c){ listo(); return; }
-  fetch(apk,{method:"HEAD",cache:"no-store"}).then(function(r){ if(r.ok) listo(); else location.replace(web); }).catch(function(){ location.replace(web); });
+  var hay=function(u){ return fetch(u,{method:"HEAD",cache:"no-store"}).then(function(r){ return r.ok; }).catch(function(){ return false; }); };
+  hay(c+"/BurdaDeHambre.apk").then(function(ok){
+    if(ok){ apk=c+"/BurdaDeHambre.apk"; return listo(); }
+    return hay(c+".apk").then(function(ok2){ if(ok2){ apk=c+".apk"; listo(); } else location.replace(web); });
+  });
 })();
 </script></body></html>

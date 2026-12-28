@@ -1,7 +1,9 @@
 name: APK de cada referido (Burda de hambre)
-# Cada 30 min: lee en Supabase los afiliados ACTIVOS y, para cada uno sin r/CODIGO.apk
+# Cada 30 min: lee en Supabase los afiliados ACTIVOS y, para cada uno sin r/CODIGO/BurdaDeHambre.apk
 # (o si cambió el APK base r/BurdaDeHambre.apk), arma su APK parcheando solo el código
-# escondido, lo firma con la llave de Burda de hambre y lo publica en r/.
+# escondido, lo firma con la llave de Burda de hambre y lo publica en r/CODIGO/BurdaDeHambre.apk
+# (nombre neutro: el cliente descarga "BurdaDeHambre.apk", nunca "CODIGO.apk").
+# Los r/CODIGO.apk viejos no se borran (enlaces antiguos siguen bajando la app).
 on:
   schedule:
     - cron: '7,37 * * * *'
@@ -49,8 +51,9 @@ jobs:
           n=0
           for C in $(jq -r '.codigos[]' /tmp/lista.json); do
             C=$(echo "$C" | tr -cd 'A-Z0-9'); [ ${#C} -ge 4 ] && [ ${#C} -le 12 ] || continue
-            if [ "$TODOS" = "1" ] || [ ! -f "r/$C.apk" ]; then
-              python3 .github/scripts/hacer-apk-referido.py --base $BASE --codigo "$C" --out "r/$C.apk" \
+            if [ "$TODOS" = "1" ] || [ ! -f "r/$C/BurdaDeHambre.apk" ]; then
+              mkdir -p "r/$C"
+              python3 .github/scripts/hacer-apk-referido.py --base $BASE --codigo "$C" --out "r/$C/BurdaDeHambre.apk" \
                 --ks /tmp/ks.p12 --ks-pass-file /tmp/clave.txt --apksigner "$SIGNER" --java java
               n=$((n+1))
             fi

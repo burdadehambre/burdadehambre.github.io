@@ -601,11 +601,14 @@ let ultimo={ks:[],tot:0}, seguir=null;
 let PAGO=null, PIDIO={};
 function waNum(){ return String(window._waNeg||(window.LC&&LC.WA)||"").replace(/\D/g,""); }
 function montoTxt(){ return PAGO&&PAGO.bs&&bsDe(ultimo.tot)?bsDe(ultimo.tot):"$"+ultimo.tot.toFixed(2).replace(/\.00$/,""); }
+// 2026-12-27: monto a pagar con los dos valores (Bs a tasa BCV y $) para Pago Móvil; Binance en $
+function montoHtml(){ const us="$"+ultimo.tot.toFixed(2).replace(/\.00$/,""); return PAGO&&PAGO.bs&&bsDe(ultimo.tot)?bsDe(ultimo.tot)+` <small>(${us})</small>`:us; }
 let DPAGO={};
 function pintarPagos(){const L=((window.LC&&LC.PAGOS)||[]).filter(m=>!(RETIRO&&!MESA&&!KIOSCO&&m.efectivo));const box=$("pago-ops");if(!box)return; if(PAGO&&!L.some(m=>m.id==PAGO.id)) PAGO=null;
   box.innerHTML=L.map(m=>`<button type="button" data-p="${m.id}" class="${PAGO&&PAGO.id==m.id?"on":""}">${esc(m.nombre)}</button>`).join("");
   box.querySelectorAll("button").forEach(b=>b.onclick=()=>{PAGO=L.find(m=>m.id==b.dataset.p);pintarPagos();verDatosPago();});
   const of=$("pago-oficial"); if(of) of.innerHTML="⚠️ <b>Solo paga a los datos de esta página.</b>";
+  { const rt=$("ret-pagotxt"), nm=L.filter(m=>!m.efectivo).map(m=>m.nombre); if(rt) rt.textContent=nm.length?"elige "+nm.join(" o ")+", paga a los datos que aparecen abajo y escribe la referencia.":"este negocio todavía no tiene pagos en línea."; }
   const wa=$("pago-wa"); if(wa) wa.style.display="none";
   pintarDatosPago();
   $("pago-vuelto").style.display=PAGO&&PAGO.vuelto&&!RETIRO?"block":"none";}
@@ -613,13 +616,22 @@ function pintarDatosPago(){ const d=$("pago-datos"), r=$("pago-ref"); if(!PAGO){
   // Fix 2026-12-23: sin ubicación no hay delivery calculado; no mostrar monto ni datos de cobro hasta tenerla (clientes pagaban sin delivery)
   if(!MESA&&!KIOSCO&&!RETIRO&&!ENV){ d.innerHTML=`<div class="sg-info"><b>📍 Primero presiona «Enviar tu ubicación»</b><div style="margin-top:6px">Así calculamos el delivery y te mostramos el <b>total a pagar</b> con los datos de pago.</div></div>`; r.style.display="none"; return; }
   if(PAGO.efectivo){ d.innerHTML=`<div class="sg-info"><b style="font-size:1.2em">💵 ${"$"+ultimo.tot.toFixed(2).replace(/\.00$/,"")} en efectivo</b><div style="margin-top:6px">${RETIRO?"🏪 Pagas en caja al buscar tu pedido. La caja lo confirma y pasa a cocina.":"🛵 Le pagas al motorizado cuando recibas tu pedido. Escribe con cuánto pagas para llevarte el vuelto."}</div></div>`; r.style.display="none"; return; }
+  // 2026-12-27: con el carrito vacío no hay monto que pagar (antes salía «Bs 0,00» y pedía referencia)
+  if(!ultimo.ks.length){ d.innerHTML=`<div class="sg-info"><b>🛒 Tu pedido está vacío</b><div style="margin-top:6px">Agrega productos y aquí verás el total a pagar con los datos de ${esc(PAGO.nombre)}.</div></div>`; r.style.display="none"; return; }
   const x=DPAGO[PAGO.id];
-  const dat=x===undefined?"⏳":(x?`<div class="pd-txt">${esc(x).replace(/\s*[·\n]\s*/g,"<br>")}</div><button type="button" class="btn sec" id="pd-copia">📋 Copiar datos</button>`:"<small>Los datos aparecen al enviar el pedido.</small>");
-  d.innerHTML=`<div class="sg-info"><b style="font-size:1.2em">💵 ${montoTxt()}</b>${ENV?`<br><small>Total con delivery incluido ($${ENV.monto.toFixed(2)})</small>`:""}<div style="margin-top:6px">${dat}</div></div>`;
-  const c=$("pd-copia"); if(c) c.onclick=()=>{ const t=x+"\nMonto: "+montoTxt()+(ENV?" (incluye delivery $"+ENV.monto.toFixed(2)+")":""); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>aviso("📋 Datos copiados")).catch(()=>aviso("Mantén presionado para copiar")); };
+  // 2026-12-27: sin datos cargados por el negocio NO se pide referencia (antes decía «Los datos aparecen al enviar el pedido» y la exigía igual)
+  if(x===""){ const otros=((window.LC&&LC.PAGOS)||[]).filter(m=>m.id!=PAGO.id&&!(RETIRO&&m.efectivo)&&DPAGO[m.id]!=="").map(m=>m.nombre);
+    d.innerHTML=`<div class="sg-info"><b>⚠️ Este negocio todavía no cargó sus datos de ${esc(PAGO.nombre)}.</b><div style="margin-top:6px">No pagues por ${esc(PAGO.nombre)} todavía. ${otros.length?"Elige "+esc(otros.join(" o "))+".":(RETIRO?"Por ahora no se puede pagar antes para recoger"+(((window.LC&&LC.PAGOS)||[]).some(m=>m.efectivo)?": elige «Necesito delivery» y paga en efectivo.":"."):"Por ahora no hay otro método de pago disponible.")}</div></div>`;
+    r.style.display="none"; return; }
+  if(x===null){ d.innerHTML=`<div class="sg-info"><b>⚠️ No se pudieron cargar los datos de ${esc(PAGO.nombre)}.</b><div style="margin-top:6px"><button type="button" class="btn sec" id="pd-reintentar">🔄 Reintentar</button></div></div>`; r.style.display="none";
+    const b=$("pd-reintentar"); if(b) b.onclick=()=>{ delete DPAGO[PAGO.id]; pintarDatosPago(); verDatosPago(); }; return; }
+  const dat=x===undefined?"⏳ Cargando los datos de pago…":`<div class="pd-txt">${esc(x).replace(/\s*[·\n]\s*/g,"<br>")}</div><button type="button" class="btn sec" id="pd-copia">📋 Copiar datos</button>`;
+  d.innerHTML=`<div class="sg-info"><b style="font-size:1.2em">💵 ${montoHtml()}</b>${ENV?`<br><small>Total con delivery incluido ($${ENV.monto.toFixed(2)})</small>`:""}${PAGO.bs&&bsDe(ultimo.tot)?`<br><small>${tasaTxt()}</small>`:""}<div style="margin-top:6px">${dat}</div></div>`;
+  if(x===undefined){ r.style.display="none"; return; }
+  const c=$("pd-copia"); if(c) c.onclick=()=>{ const t=x+"\nMonto: "+montoTxt()+(PAGO.bs&&bsDe(ultimo.tot)?" ($"+ultimo.tot.toFixed(2)+")":"")+(ENV?" (incluye delivery $"+ENV.monto.toFixed(2)+")":""); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>aviso("📋 Datos copiados")).catch(()=>aviso("Mantén presionado para copiar")); };
   r.placeholder="🔢 Referencia del pago (obligatoria)"; r.style.display="block"; }
 function verDatosPago(){ if(!PAGO||PAGO.efectivo||DPAGO[PAGO.id]!==undefined||!API) return; const id=PAGO.id;
-  fetch(API+"?app=lochinito&accion=pagover&m="+encodeURIComponent(id)).then(r=>r.json()).then(r=>{ DPAGO[id]=(r&&r.ok&&r.datos)?String(r.datos):""; }).catch(()=>{ DPAGO[id]=""; }).then(()=>{ if(PAGO&&PAGO.id==id) pintarDatosPago(); }); }
+  fetch(API+"?app=lochinito&accion=pagover&m="+encodeURIComponent(id)).then(r=>r.json()).then(r=>{ DPAGO[id]=(r&&r.ok)?String(r.datos||"").trim():null; }).catch(()=>{ DPAGO[id]=null; }).then(()=>{ if(PAGO&&PAGO.id==id) pintarDatosPago(); }); }
 function clavePago(n){const t=String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");return t||"PAGO";}
 setTimeout(pintarPagos,0);
 function textoWA(q,num){return "🛍️ *Pedido Alo Chinito*"+(num?" N.º "+num:"")+"\n\n"+q.pedido+(q._env?"\n🛵 Delivery: $"+q._env:"")+"\n\n*Total: $"+q.total.replace(/\.00$/,"")+"*"+(bsDe(q.total)?" (≈ "+bsDe(q.total)+")":"")+
@@ -675,7 +687,7 @@ if(!MESA&&!KIOSCO&&!ES_CAJA){
   $("datos").insertAdjacentHTML("afterbegin",`<div id="modo-q">¿Retiras en el local o necesitas delivery?</div><div id="modo-ent" role="group" aria-label="Cómo recibes tu pedido"><button type="button" data-m="0"><img class="m3d" src="ico-delivery.webp" alt="">Necesito delivery</button><button type="button" data-m="1"><img class="m3d" src="ico-recoger.webp" alt="">Retiro en el local</button></div>`);
   $("datos").classList.add("sin-modo");
   $("pago-box").insertAdjacentHTML("beforebegin",`<div id="ret-box" style="display:none"><div class="rt-i">🏪 <b>Pasas tú a buscarlo.</b> Sin delivery. Al enviar te damos tu <b>código para recoger</b> y te avisamos aquí cuando esté listo.</div>
-   <div style="font-size:.9rem">💳 <b>Para recoger se paga antes:</b> elige Pago Móvil o Binance, paga y escribe la referencia.</div></div>`);
+   <div style="font-size:.9rem">💳 <b>Para recoger se paga antes:</b> <span id="ret-pagotxt">elige Pago Móvil o Binance, paga y escribe la referencia.</span></div></div>`);
   const ponModo=r=>{ RETIRO=r; MODO_OK=true; $("datos").classList.remove("sin-modo"); $("gps-btn").classList.toggle("pulsa",!r&&!GPS); if(!r&&!GPS) setTimeout(()=>{try{$("gps-btn").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}},150); $("modo-ent").querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.m=="1")==r));
     $("gps-btn").style.display=r?"none":""; $("gps-ok").style.display=r?"none":""; $("ret-box").style.display=r?"block":"none"; pintarPagos();
     try{localStorage.setItem("lc_modo_ent",r?"retiro":"delivery")}catch(e){} pintarCarro(); };
@@ -683,7 +695,8 @@ if(!MESA&&!KIOSCO&&!ES_CAJA){
 }
 // Referencia OBLIGATORIA en todo pago que no sea efectivo (2026-12-22: clientes enviaban sin referencia); vale para delivery y retiro
 function refValida(pref){ if(!PAGO||PAGO.efectivo) return true;
-  if(DPAGO[PAGO.id]===undefined){ aviso("⏳ Cargando los datos de pago, espera un momento"); verDatosPago(); return false; }
+  if(DPAGO[PAGO.id]===undefined||DPAGO[PAGO.id]===null){ if(DPAGO[PAGO.id]===null) delete DPAGO[PAGO.id]; aviso("⏳ Cargando los datos de pago, espera un momento"); pintarDatosPago(); verDatosPago(); return false; }
+  if(DPAGO[PAGO.id]===""){ aviso("⚠️ Este negocio todavía no cargó sus datos de "+PAGO.nombre+". Elige otro método de pago."); try{$("pago-box").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){} return false; }
   if(String(pref).replace(/[^0-9A-Za-z]/g,"").length<4){ aviso("⚠️ Escribe la referencia de tu pago para enviar el pedido"); $("pago-ref").style.display="block"; $("pago-ref").focus(); try{$("pago-ref").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){} return false; }
   return true; }
 // Nombre y apellido obligatorios: al menos 2 palabras de 2+ letras
@@ -1132,7 +1145,7 @@ $$("ap-sh").onclick=async()=>{
 };
 })();
 </script>
-<script src="../referidos/comun.js?v5"></script><script src="referido.js?v3"></script>
+<script src="../referidos/comun.js?v5"></script><script src="referido.js?v4"></script>
 
 <script>/* 2026-12-26: botón «← Vitrina» (vuelve a la vitrina general; conserva ?app=1 y ?ref=). No en caja/kiosco/mesa. */
 (function(){
