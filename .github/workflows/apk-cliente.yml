@@ -21,7 +21,7 @@ jobs:
           cat android/app/src/main/assets/capacitor.config.json
       - name: Construir APK (sin firmar; se firma aparte con la llave de Burda de hambre)
         working-directory: android
-        env: { VCODE: '${{ github.run_number }}' }
+        env: { VCODE: '6' }  # v6: nombre «Burda de Hambre» en la apertura
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease

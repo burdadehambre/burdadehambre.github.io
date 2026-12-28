@@ -9,6 +9,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -49,6 +50,10 @@ public class MainActivity extends BridgeActivity {
 
     private static final long LOGO_MS = 720;   // animación del logo (halo dorado + aro + escala suave)
     private static final long SALIDA_MS = 300; // desvanecido hacia la vitrina
+    // Nombre «Burda de Hambre» bajo el logo (solo en esta apertura): 270dp × 26.6dp, centro NOMBRE_DY dp bajo el centro
+    // (igual que splash_ventana.xml); entra de 35 % a 100 % y sube 8dp mientras el logo se anima.
+    private static final float NOMBRE_DY = 132f, NOMBRE_SUBE = 8f;
+    private static final long NOMBRE_ESPERA_MS = 80, NOMBRE_MS = 520;
 
     private void mostrarLogoAnimado() {
         try {
@@ -62,10 +67,23 @@ public class MainActivity extends BridgeActivity {
             logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
             int lado = Math.round(288 * getResources().getDisplayMetrics().density);
             capa.addView(logo, new FrameLayout.LayoutParams(lado, lado, Gravity.CENTER));
+            final float dp = getResources().getDisplayMetrics().density;
+            final ImageView nombre = new ImageView(this);
+            nombre.setImageResource(R.drawable.logo_nombre);
+            nombre.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            int anchoPantalla = getResources().getDisplayMetrics().widthPixels;
+            int anchoNombre = Math.min(Math.round(270 * dp), anchoPantalla - Math.round(40 * dp)); // nunca se corta
+            int altoNombre = Math.round(anchoNombre * 26.6f / 270f);
+            capa.addView(nombre, new FrameLayout.LayoutParams(anchoNombre, altoNombre, Gravity.CENTER));
+            nombre.setTranslationY((NOMBRE_DY + NOMBRE_SUBE) * dp);
+            nombre.setAlpha(0.35f);
             decor.addView(capa, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             capa.post(() -> {
                 Drawable d = logo.getDrawable();
                 if (d instanceof Animatable) ((Animatable) d).start();
+                nombre.animate().alpha(1f).translationY(NOMBRE_DY * dp)
+                    .setStartDelay(NOMBRE_ESPERA_MS).setDuration(NOMBRE_MS)
+                    .setInterpolator(new DecelerateInterpolator(1.6f)).start();
                 capa.postDelayed(() -> {
                     logo.animate().scaleX(1.06f).scaleY(1.06f).setDuration(SALIDA_MS).start();
                     capa.animate().alpha(0f).setDuration(SALIDA_MS)

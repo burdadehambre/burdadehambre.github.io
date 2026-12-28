@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fondo de arranque (Android 8-11): negro + logo estático, igual al primer cuadro de la animación -->
+<!-- Fondo de arranque (Android 8-11): negro + logo estático + «Burda de Hambre» tenue, igual al primer cuadro de la animación.
+     Nombre: 270dp, centro 140dp bajo el centro (top = 2 × 140dp; la animación lo sube a 132dp). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/splash_fondo"/>
     <item android:width="288dp" android:height="288dp" android:gravity="center" android:drawable="@drawable/logo_burda"/>
+    <item android:top="280dp" android:width="270dp" android:height="26.6dp" android:gravity="center" android:drawable="@drawable/logo_nombre_inicio"/>
 </layer-list>
