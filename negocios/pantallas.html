@@ -1,52 +1,88 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0c">
 <title>Pantallas · Burda de hambre</title>
-<link rel="stylesheet" href="../referidos/estilo.css?v2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap">
 <style>
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 20px}
-@media(min-width:600px){.g{grid-template-columns:repeat(4,1fr)}}
-.t{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#fff7ea;background:#24150c;border:1px solid rgba(255,210,63,.25);border-radius:18px;padding:12px 6px;text-align:center;font-weight:700;font-size:.9rem;line-height:1.15}
-.t:active{transform:scale(.96)}
-.i{width:64px;height:64px;border-radius:16px;background:#fff7ea12;display:flex;align-items:center;justify-content:center;font-size:2.2rem;overflow:hidden}
-.i img{width:100%;height:100%;object-fit:contain}
-.h{display:flex;align-items:center;gap:10px;margin:1.2em 0 .4em}.h img,.h .ini{width:34px;height:34px;border-radius:10px;object-fit:contain;background:#fff7ea12}
-.h .ini{display:flex;align-items:center;justify-content:center;font-weight:900}
-.h b{font-size:1.15rem}
+/* Vista previa «Luxury» de pantallas.html: mismo contenido y lógica, solo cambia el aspecto. Sin marcos, íconos 3D flotando. */
+:root{--bg:#0b0b0c;--oro:#c9a45c;--oro2:#e6cf9a;--tx:#ece6da;--tx2:rgba(236,230,218,.62)}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5;
+  background:radial-gradient(120% 60% at 50% -10%,rgba(201,164,92,.16),transparent 60%),radial-gradient(90% 50% at 100% 100%,rgba(201,164,92,.06),transparent 70%),var(--bg);background-attachment:fixed}
+a{color:var(--oro2)}
+.w{max-width:620px;margin:0 auto;padding:22px 18px 70px}
+.top{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
+.top img{width:46px;height:46px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.top .marca{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--oro);font-weight:600}
+h1{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:600;font-size:2.6rem;line-height:1.05;margin:.35em 0 .1em;letter-spacing:.01em;
+  background:linear-gradient(180deg,#f3e3b8 0%,#c9a45c 70%,#a8833f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--tx2);font-size:.88rem;margin:0 0 6px;max-width:34em}
+.orna{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:var(--oro)}
+.orna:before,.orna:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,164,92,.55),transparent)}
+.orna i{font-style:normal;font-size:.6rem;letter-spacing:.3em}
+.h{display:flex;align-items:center;gap:10px;margin:26px 0 6px;min-width:0}
+.h b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:1.65rem;line-height:1.1;color:var(--oro2);overflow-wrap:anywhere}
+.h img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));flex:none}
+.h .ini{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.9rem;font-weight:600;color:var(--oro)}
+.h .mini{font-size:.72rem;letter-spacing:.12em;color:var(--tx2);white-space:nowrap}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;margin:10px 0 8px}
+@media(min-width:600px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.t{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--tx);text-align:center;font-weight:500;font-size:.78rem;letter-spacing:0;line-height:1.25;padding:4px 0;overflow-wrap:break-word;hyphens:manual;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.t:active{transform:scale(.94)}
+.i{width:70px;height:70px;display:flex;align-items:center;justify-content:center;font-size:2.9rem;position:relative}
+.i:after{content:"";position:absolute;left:18%;right:18%;bottom:-3px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);z-index:0}
+.i img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(201,164,92,.12))}
+.i img.lg,.h img.lg{-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);filter:none}
+.i .em{position:relative;z-index:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+.t:hover .i img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(201,164,92,.3))}
+.nota{margin:14px 0 4px;overflow-wrap:anywhere;color:var(--tx2);font-size:.84rem}
+.nota b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.25rem;font-weight:600;color:var(--oro2);margin-bottom:4px;letter-spacing:.01em}
+.nota ol{margin:8px 0 0;padding-left:20px;line-height:1.55}.nota li{margin:4px 0}.nota li b{display:inline;font-family:inherit;font-size:inherit;color:var(--tx);font-weight:600;margin:0}
+.nota li::marker{color:var(--oro);font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+.mini{font-size:.84rem;color:var(--tx2)}
+#negs>.mini{text-align:center;margin-top:28px;letter-spacing:.06em}
+.pie{text-align:center;margin-top:40px;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;color:rgba(201,164,92,.6);font-size:1rem}
 </style></head>
 <body><div class="w">
-<h1>📱 Pantallas</h1><p class="mini">Toca una imagen para abrir la pantalla. Las del equipo piden su clave al abrir.</p>
+<div class="top"><img src="logo-b.svg" alt=""><span class="marca">Burda de hambre · Control</span></div>
+<h1>Pantallas</h1><p class="sub">Toca una imagen para abrir la pantalla. Las del equipo piden su clave al abrir.</p>
+<div class="orna"><i>✦</i></div>
 <div class="h"><b>General</b></div>
 <div class="g">
   <a class="t" href="general.html"><span class="i"><img src="comun/i3d/bento_box.png" alt=""></span>Menú Burda de hambre</a>
   <a class="t" href="registro.html"><span class="i"><img src="comun/i3d/writing_hand.png" alt=""></span>Registrar negocio</a>
-  <a class="t" href="admin.html"><span class="i"><img src="comun/i3d/bookmark_tabs.png" alt=""></span>Mi administración</a>
-  <a class="t" href="../r/BurdaDeHambre.apk"><span class="i"><img src="icono-192.png" alt=""></span>App Burda de hambre (Android)</a>
+  <a class="t" href="admin.html"><span class="i"><img src="comun/i3d/bookmark_tabs.png" alt=""></span>Mi adminis&shy;tración</a>
+  <a class="t" href="../r/BurdaDeHambre.apk"><span class="i"><img src="logo-b.svg" alt=""></span>App Burda de hambre (Android)</a>
 </div>
-<div class="card" style="margin-top:0"><b>📲 App de clientes «Burda de hambre»</b><br>
-  <span class="mini">Descarga directa (Android): <a href="../r/BurdaDeHambre.apk" style="color:#ffd23f">burdadehambre.github.io/r/BurdaDeHambre.apk</a>. La app abre la vitrina general con todos los negocios (en iPhone o computadora, la <a href="general.html" style="color:#ffd23f">vitrina web</a>). Carga en vivo: los cambios del menú llegan sin reinstalar.</span></div>
+<div class="nota"><b>App de clientes «Burda de hambre»</b>
+  Descarga directa (Android): <a href="../r/BurdaDeHambre.apk">burdadehambre.github.io/r/BurdaDeHambre.apk</a>. La app abre la vitrina general con todos los negocios (en iPhone o computadora, la <a href="general.html">vitrina web</a>). Carga en vivo: los cambios del menú llegan sin reinstalar.</div>
+<div class="orna"><i>✦</i></div>
 <div class="h"><b>Afiliados</b></div>
 <div class="g">
   <a class="t" href="../referidos/"><span class="i"><img src="comun/i3d/money_bag.png" alt=""></span>Registro de afiliados</a>
   <a class="t" href="../referidos/panel.html"><span class="i"><img src="comun/i3d/credit_card.png" alt=""></span>Panel del afiliado</a>
   <a class="t" href="../referidos/admin.html"><span class="i"><img src="comun/i3d/bookmark_tabs.png" alt=""></span>Combos y pagos</a>
 </div>
-<div class="card"><b>🔗 Cómo funcionan ahora los referidos (sin códigos)</b>
-  <ol class="mini" style="margin:8px 0 0;padding-left:20px;line-height:1.45">
+<div class="nota"><b>Cómo funcionan ahora los referidos (sin códigos)</b>
+  <ol>
     <li><b>El afiliado comparte su enlace</b> desde su panel (botón Compartir). Nadie reparte ni escribe códigos.</li>
-    <li><b>El cliente toca el enlace y la app se descarga de inmediato</b> en Android; en iPhone o computadora se abre la <a href="general.html" style="color:#ffd23f">vitrina general</a>.</li>
+    <li><b>El cliente toca el enlace y la app se descarga de inmediato</b> en Android; en iPhone o computadora se abre la <a href="general.html">vitrina general</a>.</li>
     <li>La app abre la <b>vitrina general con todos los negocios</b> y ya viene del afiliado: el cliente <b>no ve ni escribe ningún código</b>, y queda guardado al entrar a cualquier negocio.</li>
     <li>Ese cliente ve el <b>⭐ Combo Estrella de cada negocio a precio especial automáticamente</b>. Sin enlace de afiliado: precio normal y no aparece nada.</li>
     <li>El pedido le suma al afiliado: <b>su % cuenta solo en el Combo Estrella</b>, y solo cuando el pedido se entrega.</li>
   </ol></div>
+<div class="orna"><i>✦</i></div>
 <div id="negs"><p class="mini">Cargando negocios…</p></div>
+<p class="pie">Burda de hambre</p>
 </div>
 <script src="../referidos/comun.js?v5"></script>
 <script>
 const e=REF.esc, OCULTAR_MOTO_NEGOCIO=false /* 2026-12-25 23:43: el negocio vuelve a manejar SUS motorizados (true = ocultarlos otra vez) */, P=[["","Menú clientes",null],["panel/","Panel de control","clipboard"],["caja/","Caja","receipt"],["cocina/","Cocina","cook"],["tv/","Cocina TV","📺"],["motorizado/","Motorizado","moto"]].filter(p=>!(OCULTAR_MOTO_NEGOCIO&&p[0]=="motorizado/"));
-function ico(k,logo){ if(k===null) return logo?`<img src="${e(logo)}" alt="">`:"🍽️"; if(k=="📺") return "📺"; if(k=="moto") return `<img src="ico-delivery.webp" alt="">`; return `<img src="comun/i3d/${k}.png" alt="">`; }
+function ico(k,logo){ if(k===null) return logo?`<img class="lg" src="${e(logo)}" alt="">`:'<span class="em">🍽️</span>'; if(k=="📺") return '<span class="em">📺</span>'; if(k=="moto") return `<img src="ico-delivery.webp" alt="">`; return `<img src="comun/i3d/${k}.png" alt="">`; }
 REF.rpc("mt_catalogo",{}).then(l=>{ l=Array.isArray(l)?l:[];
-  document.getElementById("negs").innerHTML=l.length?l.map(n=>`<div class="h">${n.logo?`<img src="${e(n.logo)}" alt="">`:`<span class="ini" style="background:${e(n.color||"#c4161c")}">${e((n.nombre||"?")[0])}</span>`}<b>${e(n.nombre)}</b> <span class="mini">(${e(n.id)})</span></div>
+  document.getElementById("negs").innerHTML=l.length?l.map(n=>`<div class="h">${n.logo?`<img class="lg" src="${e(n.logo)}" alt="">`:`<span class="ini">${e((n.nombre||"?")[0])}</span>`}<b>${e(n.nombre)}</b> <span class="mini">(${e(n.id)})</span></div>
   <div class="g">${P.map(p=>`<a class="t" href="${p[0]}?n=${encodeURIComponent(n.id)}"><span class="i">${ico(p[2],n.logo)}</span>${p[1]}</a>`).join("")}</div>`).join(""):'<p class="mini">Todavía no hay negocios activos.</p>';
 }).catch(()=>{ document.getElementById("negs").innerHTML='<p class="mini">Sin conexión. Recarga la página.</p>'; });
 </script></body></html>
