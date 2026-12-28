@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/logo_burda">
+    <target android:name="logo" android:animation="@animator/splash_logo"/>
+    <target android:name="halo" android:animation="@animator/splash_halo"/>
+    <target android:name="halo_luz" android:animation="@animator/splash_halo_luz"/>
+    <target android:name="aro" android:animation="@animator/splash_aro"/>
+    <target android:name="aro_linea" android:animation="@animator/splash_aro_linea"/>
+</animated-vector>

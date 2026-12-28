@@ -11,3 +11,6 @@ App Capacitor 9 (com.burdadehambre.cliente) que abre https://burdadehambre.githu
 - Este workflow construye el APK release SIN firmar (artefacto `cliente-sin-firmar`).
   La firma se hace aparte con la llave de Burda de hambre (no está en este repositorio).
 - Cambios de textos y lógica: se editan las páginas web; la app las carga en vivo.
+- v5: ícono = logo pin «B» (negocios/logo-b.svg), fondo #0B0B0C. Al abrir: logo animado ~1 s
+  (res/drawable/logo_burda.xml vector + logo_burda_animado.xml AVD + res/animator/splash_*.xml;
+  MainActivity.mostrarLogoAnimado: capa negra con el AVD, luego se desvanece hacia la vitrina).

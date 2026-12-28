@@ -1,8 +1,17 @@
 package com.burdadehambre.cliente;
 
+import android.graphics.drawable.Animatable;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
@@ -17,6 +26,17 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
+        // Logo animado al abrir (~1 s): Android 12+ quita su splash al instante (mismo logo estático = primer cuadro)
+        // y sigue la animación propia; en Android 8-11 el fondo de arranque ya es ese mismo cuadro.
+        if (Build.VERSION.SDK_INT >= 31) {
+            try {
+                getSplashScreen().setOnExitAnimationListener(v -> v.remove());
+            } catch (Exception e) {
+                // sin splash del sistema
+            }
+        }
+        if (savedInstanceState == null) mostrarLogoAnimado();
+
         // Botón atrás de Android: si hay historial → atrás; en una tienda sin historial → a la vitrina; en la vitrina → salir.
         // Se registra después del plugin App (@capacitor/app), así este manejo tiene prioridad.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -25,6 +45,37 @@ public class MainActivity extends BridgeActivity {
                 manejarAtras();
             }
         });
+    }
+
+    private static final long LOGO_MS = 720;   // animación del logo (halo dorado + aro + escala suave)
+    private static final long SALIDA_MS = 300; // desvanecido hacia la vitrina
+
+    private void mostrarLogoAnimado() {
+        try {
+            final ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+            final FrameLayout capa = new FrameLayout(this);
+            capa.setBackgroundColor(0xFF0B0B0C);
+            capa.setClickable(true);
+            capa.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            final ImageView logo = new ImageView(this);
+            logo.setImageResource(R.drawable.logo_burda_animado);
+            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            int lado = Math.round(288 * getResources().getDisplayMetrics().density);
+            capa.addView(logo, new FrameLayout.LayoutParams(lado, lado, Gravity.CENTER));
+            decor.addView(capa, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            capa.post(() -> {
+                Drawable d = logo.getDrawable();
+                if (d instanceof Animatable) ((Animatable) d).start();
+                capa.postDelayed(() -> {
+                    logo.animate().scaleX(1.06f).scaleY(1.06f).setDuration(SALIDA_MS).start();
+                    capa.animate().alpha(0f).setDuration(SALIDA_MS)
+                        .setInterpolator(new AccelerateDecelerateInterpolator())
+                        .withEndAction(() -> decor.removeView(capa)).start();
+                }, LOGO_MS);
+            });
+        } catch (Exception e) {
+            // si algo falla, se abre directo la vitrina
+        }
     }
 
     private boolean esVitrinaOSalida(String url) {

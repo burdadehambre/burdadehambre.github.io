@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo de arranque (Android 8-11): negro + logo estático, igual al primer cuadro de la animación -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_fondo"/>
+    <item android:width="288dp" android:height="288dp" android:gravity="center" android:drawable="@drawable/logo_burda"/>
+</layer-list>
