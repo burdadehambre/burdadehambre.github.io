@@ -92,7 +92,7 @@
       '<p class="ayuda">Elige cómo quieres que se vea tu menú digital. El diseño se aplica en toda la compra de tus clientes: menú, carrito, pago y seguimiento del pedido. Toca «Vista previa» para verlo con tu menú.</p></div>' +
       '<div class="neg-c"><h3>' + hi("pin") + 'Local y delivery</h3>' +
       '<label>Ubicación del local (desde aquí se mide el delivery)</label><div class="neg-img"><input id="ng-u" value="' + e(a.local || "") + '" placeholder="Toca el botón estando en el local"><button type="button" id="ng-g" class="neg-b">📍 Estoy aquí</button></div>' +
-      '<label>Pago al motorizado por km ($)</label><input id="ng-k" inputmode="decimal" value="' + e(a.km_moto != null ? a.km_moto : "0.30") + '"></div>' +
+      '<p class="ayuda">La tarifa del delivery la fija Burda de hambre (igual para todos los negocios).</p></div>' +
       '<div class="neg-c"><h3>' + hi("pag") + 'Formas de pago que aceptas</h3><p class="gris">Los datos (Pago Móvil, Binance) se ponen en la pestaña Pagos.</p>' +
       [["pagomovil", "Pago Móvil"], ["binance", "Binance"], ["efectivo", "Efectivo"]].map(function (x) { return '<label class="neg-ch"><input type="checkbox" value="' + x[0] + '"' + (pg.indexOf(x[0]) >= 0 ? " checked" : "") + '> ' + x[1] + '</label>'; }).join("") + '</div>' +
       '<button id="ng-ok" class="neg-ok">Guardar cambios</button><div id="ng-m" class="aviso-m"></div>';
@@ -119,7 +119,7 @@
       var bt = this, m = document.getElementById("ng-m"), pagos = [].slice.call(v.querySelectorAll(".neg-ch input:checked")).map(function (c) { return c.value; });
       if (!pagos.length) { m.textContent = "⚠️ Elige al menos una forma de pago"; return; }
       bt.disabled = true; bt.textContent = "Guardando…"; m.textContent = "";
-      var d = { accion: "mtajustes", ajustes: { local: document.getElementById("ng-u").value.trim(), km_moto: document.getElementById("ng-k").value.trim().replace(",", "."), pagos: pagos, color: sinColor ? "" : document.getElementById("ng-c").value, color_fondo: CFONDO, plantilla: PL } };
+      var d = { accion: "mtajustes", ajustes: { local: document.getElementById("ng-u").value.trim(), pagos: pagos, color: sinColor ? "" : document.getElementById("ng-c").value, color_fondo: CFONDO, plantilla: PL } };
       if (LOGO) d.logo = LOGO; if (FONDO) d.fondo = FONDO;
       window.LCP.apiPost(d).then(function (r) {
         bt.disabled = false; bt.textContent = "💾 Guardar cambios";

@@ -38,8 +38,14 @@
   var usa = Array.isArray(a.pagos) && a.pagos.length ? a.pagos : ["pagomovil", "binance", "efectivo"];
   window.LC.PAGOS = todos.filter(function (p) { return usa.indexOf(p.id) >= 0; });
   window.LC.WA = a.wa || "";
-  window.LC.KM_MOTO = Number(a.km_moto) > 0 ? Number(a.km_moto) : 0.30;
-  window.LC.TOPE_MOTO = Infinity;
+  // 2027-01-01: tarifa de delivery FIJA de la plataforma (solo el dueño de Burda de hambre la cambia, aquí). Los negocios ya no la configuran;
+  // se ignora ajustes.km_moto. Por km por calle: los primeros kmBase km a [0], el resto a [1]. Sin mínimo y sin tope.
+  //   cli  = lo que paga el cliente por el delivery · moto = lo que gana el motorizado
+  window.LC.TARIFA = { kmBase: 2, cli: [0.55, 0.40], moto: [0.45, 0.30] };
+  window.LC.tarifa = function (km, quien) {
+    var T = window.LC.TARIFA, t = T[quien === "moto" ? "moto" : "cli"], k = Math.max(0, Number(km) || 0);
+    return Math.round((Math.min(k, T.kmBase) * t[0] + Math.max(0, k - T.kmBase) * t[1]) * 100) / 100;
+  };
   window.LC.LOCAL = a.local || "";
   // Nombre del negocio en lugar de "Aló Chinito" en los textos de la pantalla.
   var nom = window.LC.NOMBRE;

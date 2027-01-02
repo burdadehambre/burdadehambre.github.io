@@ -134,7 +134,9 @@ const emo=c=>{ const n=norm(c); for(const [r,e] of EMO) if(r.test(n)) return e; 
 function cats(){ const m={}; N.forEach(g=>{ const v={}; disp(g).forEach(p=>{ const c=String(p.cat||"").trim(); if(!c) return; const k=norm(c); if(v[k]) return; v[k]=1; (m[k]=m[k]||{c,n:0}).n++; }); });
   return Object.values(m).sort((a,b)=>b.n-a.n||a.c.localeCompare(b.c)); }
 const coincide=g=>{ const t=norm(TXT); if(t&&!norm(g.nombre+" "+disp(g).map(p=>p.nombre+" "+p.cat).join(" ")).includes(t)) return false; if(CAT&&!disp(g).some(p=>norm(p.cat)==CAT)) return false; return true; };
-function envio(g){ const t=TG; if(t) return "🛵 Delivery desde "+d2(t.base); const k=INFO[g.id]&&Number(INFO[g.id].km_moto); return k>0?"🛵 Delivery "+d2(k)+" por km":""; }
+// 2027-01-01: tarifa fija de la plataforma (misma que LC.TARIFA.cli en config.js; esta página no carga config.js). Los negocios ya no la configuran.
+const TARIFA_CLI=0.55;
+function envio(g){ const t=TG; if(t) return "🛵 Delivery desde "+d2(t.base); return INFO[g.id]&&INFO[g.id].local?"🛵 Delivery desde "+d2(TARIFA_CLI)+"/km":""; }
 const d2=x=>"$"+Number(x).toFixed(2).replace(".",",");
 let TG=null;
 function pintar(){ try{ D3.armar(); }catch(e){}
@@ -232,7 +234,7 @@ function cargar(ya){ if((!ya&&document.visibilityState!="visible")||PEND) return
   return REF.rpc("mt_catalogo",{}).then(r=>{ PEND=false; r=Array.isArray(r)?r:[]; const h=JSON.stringify(r); if(h===HU) return; const viejo={}; N.forEach(g=>viejo[g.id]=huN(g));
     HU=h; N=r; N.forEach(g=>{ if(viejo[g.id]&&viejo[g.id]!==huN(g)){ try{ sessionStorage.removeItem("mt_info_"+g.id); }catch(e){} portada(g); } }); pintar(); N.forEach(g=>{ if(!ref1[g.id]){ ref1[g.id]=1; promoDe(g); portada(g); } }); },e=>{ PEND=false; throw e; }); }
 /* Portada y delivery del negocio (solo lectura de mt_info; no se guarda copia) */
-function portada(g){ REF.rpc("mt_info",{p_id:g.id}).then(x=>{ const a=x&&x.ok&&x.ajustes||{}; INFO[g.id]={fondo:a.fondo||"",km_moto:a.km_moto}; pintar(); }).catch(()=>{}); }
+function portada(g){ REF.rpc("mt_info",{p_id:g.id}).then(x=>{ const a=x&&x.ok&&x.ajustes||{}; INFO[g.id]={fondo:a.fondo||"",local:!!a.local}; pintar(); }).catch(()=>{}); }
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[data-n]"); if(a) try{ sessionStorage.removeItem("mt_info_"+a.getAttribute("data-n")); }catch(x){} },true);
 setInterval(()=>{ const p=cargar(); p&&p.catch(()=>{}); },25000);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState=="visible"){ const p=cargar(); p&&p.catch(()=>{}); } });

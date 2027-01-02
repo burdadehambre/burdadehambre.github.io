@@ -88,8 +88,9 @@ function distancia(dir,env,o){
   const L=coords(window.LC&&LC.LOCAL), ORI=L||YO;
   if(!ORI) return `<div class="dist">📏 ${gpsMsg||"Buscando tu GPS…"}</div>`;
   const d=km(ORI,c), kmN=String(env||"").match(/\(([\d.]+)\s*km/), calle=(L&&kmN)?+kmN[1]:d*1.3, min=Math.max(3,Math.round(calle/25*60));
-  const tarifa=(window.LC&&LC.KM_MOTO)||0.25, tope=(window.LC&&LC.TOPE_MOTO)||3; let pago=Math.min(tope,Math.max(tarifa,Math.round(calle*tarifa*100)/100)); const ev=String(env||"").match(/\$\s*([\d.]+)/); if(ev) pago=+ev[1];
-  return `<div class="dist">📏 <b>${calle.toFixed(1)} km</b> ${L?"del local al cliente":"de ti al cliente"} por calle (aprox.) · ~${min} min en moto</div><div class="nota" style="font-size:1.15rem">💵 Tu servicio: <b>$${pago.toFixed(2)}</b>${BSPo(pago,o)} <small>(${calle.toFixed(1)} km × $${tarifa.toFixed(2)}${pago>=tope?" · tope $"+tope.toFixed(2):""})</small></div>`;
+  // 2027-01-01: el motorizado gana por la tarifa fija de la plataforma (LC.TARIFA.moto, por tramos, sin tope), no lo que paga el cliente
+  const T=window.LC&&LC.TARIFA; let pago=pagoMoto(calle, o&&o.Nota, env);
+  return `<div class="dist">📏 <b>${calle.toFixed(1)} km</b> ${L?"del local al cliente":"de ti al cliente"} por calle (aprox.) · ~${min} min en moto</div><div class="nota" style="font-size:1.15rem">💵 Tu servicio: <b>$${pago.toFixed(2)}</b>${BSPo(pago,o)} <small>(${calle.toFixed(1)} km${T?" · $"+T.moto[0].toFixed(2)+"/km los primeros "+T.kmBase+" km, luego $"+T.moto[1].toFixed(2)+"/km":""})</small></div>`;
 }
 
 function tarjeta(o){
@@ -400,7 +401,12 @@ function waNum(t){ let d=String(t||"").replace(/\D/g,""); if(!d) return ""; if(d
 // Ganancia del motorizado por pedido: el delivery guardado en la nota ("Delivery: $X"); si no está, km × tarifa desde el local.
 function gananciaMoto(o){ const {dir,env}=partir(o.Nota); const ev=String(env||"").match(/\$\s*([\d.]+)/); if(ev) return +ev[1];
   const c=coords(dir), L=coords(window.LC&&LC.LOCAL); if(!c||!L) return 0;
-  const calle=km(L,c)*1.3, tarifa=(window.LC&&LC.KM_MOTO)||0.25, tope=(window.LC&&LC.TOPE_MOTO)||3; return Math.min(tope,Math.max(tarifa,Math.round(calle*tarifa*100)/100)); }
+  return pagoMoto(km(L,c)*1.3, o.Nota, env); }
+// Pago al motorizado (2027-01-01): tarifa fija de la plataforma LC.tarifa(km,"moto") sobre los km por calle de la nota "(X km)".
+// Pedidos con la tarifa general (nota "Tarifa: gN", en pausa) o sin km en la nota (delivery a mano de Caja): queda el $ de la nota como antes.
+function pagoMoto(calle, nota, env){ const kmN=String(env||"").match(/\(([\d.]+)\s*km/), ev=String(env||"").match(/\$\s*([\d.]+)/);
+  if(ev&&(/Tarifa:\s*g\d+/i.test(String(nota||""))||!kmN)) return +ev[1];
+  const k=kmN?+kmN[1]:calle; return (window.LC&&LC.tarifa)?LC.tarifa(k,"moto"):0; }
 function gananciasMotos(ps){ const m={}; GANBS={}; GANN={}; (ps||[]).forEach(o=>{ if(o.Tipo=="pedido"&&!o.Mesa&&String(o.Estado).toLowerCase()=="entregado"&&o.Mesero){ const g=gananciaMoto(o); m[o.Mesero]=(m[o.Mesero]||0)+g; GANN[o.Mesero]=(GANN[o.Mesero]||0)+1; GANBS[o.Mesero]=(GANBS[o.Mesero]||0)+(window.LCBS?LCBS.bsN(g,o):0); } }); return m; }
 // 2026-12-25: tarifa general. Los pedidos que lleva un repartidor de Burda de hambre («Nombre (general)»): ese delivery NO es del negocio
 // (el cliente lo pagó junto con el pedido; el negocio se lo entrega a Burda de hambre, que le paga al repartidor). Solo cambia lo que se muestra en caja.
