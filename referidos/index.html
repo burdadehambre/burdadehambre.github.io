@@ -41,13 +41,16 @@
   <label>Nombre y apellido</label><input id="nombre" autocomplete="name" required>
   <label>Cédula</label><input id="cedula" inputmode="numeric" placeholder="V-12345678" required>
   <label>Teléfono (WhatsApp)</label><input id="tel" inputmode="tel" placeholder="0412-1234567" required>
+  <label>Correo (ahí te llega tu resumen de ganancias cada semana)</label><input id="correo" type="email" autocomplete="email" inputmode="email" placeholder="tucorreo@gmail.com" required>
+  <label>País</label><select id="pais" required><option value="">Cargando…</option></select>
+  <label>Ciudad</label><select id="ciudad" required><option value="">Elige primero tu país</option></select>
   <h2 style="margin-top:18px">💳 Tus datos de Pago Móvil</h2>
   <label>Banco</label><select id="banco" required><option value="">Elige tu banco</option>
     <option>Banco de Venezuela</option><option>Banesco</option><option>Mercantil</option><option>Provincial (BBVA)</option><option>Bancamiga</option><option>Banco del Tesoro</option><option>Bicentenario</option><option>BNC</option><option>Banco Plaza</option><option>Bancaribe</option><option>Banco Exterior</option><option>Banco Activo</option><option>Banplus</option><option>Banco Caroní</option><option>Sofitasa</option><option>100% Banco</option><option>Banco Venezolano de Crédito</option><option>Mi Banco</option><option>Bancrecer</option><option>Otro</option></select>
   <label>Teléfono del Pago Móvil</label><input id="pmtel" inputmode="tel" placeholder="0412-1234567" required>
   <label>Cédula del Pago Móvil</label><input id="pmced" inputmode="numeric" placeholder="12345678" required>
   <label>Crea una clave de 4 a 6 números (para entrar a tu panel)</label><input id="pin" inputmode="numeric" type="password" maxlength="6" required>
-  <label style="font-weight:400"><input type="checkbox" id="acepto" style="width:auto;margin-right:8px">Acepto que mis ganancias se calculan solo por Combos Estrella entregados a clientes de mi enlace y se pagan por Pago Móvil.</label>
+  <label style="font-weight:400"><input type="checkbox" id="acepto" style="width:auto;margin-right:8px">Acepto que mis ganancias se calculan por los pedidos entregados a clientes de mi enlace y se pagan por Pago Móvil. Acepto la <a href="../negocios/legal.html" target="_blank" style="color:#ffd23f">privacidad y los términos</a>.</label>
   <button class="btn" id="enviar">Registrarme y obtener mi enlace</button>
   <div class="err" id="err"></div>
 </form>
@@ -66,10 +69,15 @@
 <script>
 const $=id=>document.getElementById(id);
 REF.pintaDesc();
+let LUG=[];
+REF.rpc("ref_lugares_activos",{}).then(l=>{ LUG=Array.isArray(l)?l:[]; const ps=[...new Set(LUG.map(x=>x.pais))];
+  $("pais").innerHTML='<option value="">Elige tu país</option>'+ps.map(p=>`<option>${p}</option>`).join(""); if(ps.length==1){ $("pais").value=ps[0]; $("pais").onchange(); } }).catch(()=>{ $("pais").innerHTML='<option value="">Sin conexión, recarga</option>'; });
+$("pais").onchange=()=>{ const cs=LUG.filter(x=>x.pais==$("pais").value).map(x=>x.ciudad);
+  $("ciudad").innerHTML='<option value="">Elige tu ciudad</option>'+cs.map(c=>`<option>${c}</option>`).join(""); };
 $("f").onsubmit=e=>{ e.preventDefault(); $("err").textContent="";
   if(!$("acepto").checked){ $("err").textContent="Marca la casilla para continuar."; return; }
   const b=$("enviar"); b.disabled=true; b.textContent="Registrando…";
-  REF.rpc("ref_registrar",{p_nombre:$("nombre").value,p_cedula:$("cedula").value,p_telefono:$("tel").value,p_banco:$("banco").value,p_pm_telefono:$("pmtel").value,p_pm_cedula:$("pmced").value,p_pin:$("pin").value})
+  REF.rpc("ref_registrar2",{p_nombre:$("nombre").value,p_cedula:$("cedula").value,p_telefono:$("tel").value,p_correo:$("correo").value,p_pais:$("pais").value,p_ciudad:$("ciudad").value,p_banco:$("banco").value,p_pm_telefono:$("pmtel").value,p_pm_cedula:$("pmced").value,p_pin:$("pin").value})
   .then(r=>{ b.disabled=false; b.textContent="Registrarme y obtener mi enlace";
     if(!r||!r.ok){ $("err").textContent=(r&&(r.error||r.message))||"No se pudo registrar"; return; }
     try{ localStorage.setItem("ref_cod",r.codigo); }catch(_){}
