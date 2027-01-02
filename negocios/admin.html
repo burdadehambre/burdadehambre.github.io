@@ -13,6 +13,7 @@
     <label>Archivo (GIF, PNG, JPG o WEBP)</label><input id="banf" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
     <label>Enlace al tocarlo (opcional)</label><input id="banl" placeholder="https://...">
     <div class="fila"><button class="btn" id="bang">Guardar banner</button><button class="btn sec" id="banq">Quitar</button></div><div id="banm" class="mini"></div></div>
+  <div class="card"><b>💰 Tu ganancia por kilometraje</b><p class="mini">Pedidos de delivery entregados. Por pedido: lo que paga el cliente menos lo del motorizado. Si el pedido trae referido, la mitad es para él.</p><div id="gan" class="mini">Cargando…</div></div>
   <div class="card"><b>🛵 Tarifa del delivery (igual para todos los negocios)</b><p class="mini">Por km por calle. Hasta los km del mínimo se cobra el mínimo; a los km base vale el precio base (entre medio, proporcional); después, el precio por km extra. Sin tope.</p>
     <div class="fila"><div style="flex:1"><label>Km del mínimo</label><input id="tf-ka" inputmode="decimal"></div><div style="flex:1"><label>Km base</label><input id="tf-kb" inputmode="decimal"></div></div>
     <b class="mini">Cliente paga ($)</b>
@@ -51,6 +52,12 @@ document.addEventListener("click",e=>{ const b=e.target.closest("[data-del]"); i
   REF.rpc("mt_admin_eliminar",{p_token:T,p_id:b.dataset.del,p_confirma:c.trim()}).then(x=>{ alert(x&&x.ok?"Negocio eliminado.":((x&&x.error)||"Error")); cargar(); }).catch(()=>{ alert("Error de conexión"); b.disabled=false; }); });
 function banVer(b){ const v=$("banv"); if(b&&b.url){ v.innerHTML=`<img src="${esc(b.url)}" style="width:100%;height:100%;object-fit:cover">`; $("banl").value=b.link||""; } else v.textContent="Sin banner"; }
 REF.rpc("mt_banner",{}).then(banVer).catch(()=>{});
+function ganVer(){ REF.rpc("mt_admin_ganancia",{p_token:T}).then(r=>{ if(!r||!r.ok){ $("gan").textContent=(r&&r.error)||"Error"; return; }
+  const N=r.negocios||[], f=(k)=>N.reduce((a,x)=>a+Number(x[k]||0),0), m=n=>REF.$(n);
+  const fila=(t,p,km,pl,rf)=>`<tr><td>${t}</td><td>${p}</td><td>${Number(km).toFixed(1)} km</td><td><b>${m(pl-rf)}</b></td><td>${m(rf)}</td></tr>`;
+  $("gan").innerHTML=`<div class="grid"><div class="k"><small>Hoy (tuya)</small><b>${m(f("plat_hoy")-f("ref_hoy"))}</b></div><div class="k"><small>Esta semana (tuya)</small><b>${m(f("plat_sem")-f("ref_sem"))}</b></div></div>`+
+   (N.length?`<table style="width:100%;margin-top:8px"><thead><tr><th>Negocio</th><th>Pedidos</th><th>Km</th><th>Tuya</th><th>Referidos</th></tr></thead><tbody>${N.map(x=>fila(esc(x.nombre),x.ped_sem,x.km_sem,+x.plat_sem,+x.ref_sem)).join("")}</tbody></table><p class="mini">Semana desde el lunes ${esc(String(r.desde).split("-").reverse().join("/"))}.</p>`:'<p class="mini">Todavía no hay deliveries entregados esta semana.</p>');
+ }).catch(()=>$("gan").textContent="Sin conexión"); }
 function tfVer(t){ if(!t||!t.cli||t.cli.min==null) return; $("tf-ka").value=t.kmMin; $("tf-kb").value=t.kmBase; $("tf-c1").value=t.cli.min; $("tf-c2").value=t.cli.base; $("tf-c3").value=t.cli.km; $("tf-m1").value=t.moto.min; $("tf-m2").value=t.moto.base; $("tf-m3").value=t.moto.km; }
 REF.rpc("mt_tarifa_bdh",{}).then(tfVer).catch(()=>{});
 $("tf-g").onclick=()=>{ const n=id=>+String($(id).value).replace(",","."); $("tf-m").textContent="Guardando…";
@@ -60,5 +67,5 @@ function banEnviar(d){ $("banm").textContent="Guardando…"; return fetch(REF.UR
 $("bang").onclick=()=>{ const f=$("banf").files[0]; if(!f) return banEnviar({url:($("banv").querySelector("img")||{}).src||""});
   if(f.size>4000000){ $("banm").textContent="⚠️ Pesa más de 4 MB"; return; } const rd=new FileReader(); rd.onload=()=>banEnviar({archivo:rd.result}); rd.readAsDataURL(f); };
 $("banq").onclick=()=>{ if(confirm("¿Quitar el banner?")) banEnviar({quitar:1}); };
-ADM.puerta(()=>ADM.token().then(t=>{ T=t; return cargar(); }).catch(x=>alert(x.message))); setInterval(()=>ADM.token().then(t=>{if(t)T=t;}),240000);
+ADM.puerta(()=>ADM.token().then(t=>{ T=t; ganVer(); return cargar(); }).catch(x=>alert(x.message))); setInterval(()=>ADM.token().then(t=>{if(t)T=t;}),240000);
 </script></body></html>
