@@ -89,7 +89,7 @@ h2{margin:22px 16px 0;font-size:1.32rem;font-weight:800;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){.ru-tx.cambia{animation:none}.ru-ag{transition:none}}
 #tarifa{margin:14px 16px 0;font-size:.86rem;opacity:.85;display:none}
 /* Barra inferior */
-nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid #eadfd5;display:grid;grid-template-columns:repeat(var(--nb,2),minmax(0,1fr));padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid #eadfd5;display:grid;grid-template-columns:repeat(var(--nb,4),minmax(0,1fr));padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 nav.bar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.8rem;color:#6d5c52;padding:4px 0}
 nav.bar a svg{width:26px;height:26px}nav.bar a.on{color:var(--vino);font-weight:800}
 </style></head>
@@ -110,7 +110,10 @@ nav.bar a svg{width:26px;height:26px}nav.bar a.on{color:var(--vino);font-weight:
 <nav class="bar" id="bar">
   <a href="#inicio" class="on" id="b-ini"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.2V20a1 1 0 0 0 1 1h5.5v-6h5v6H20a1 1 0 0 0 1-1v-9.8z"/></svg>Inicio</a>
   <a href="#promos" id="b-pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5 15.5 8.5"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/></svg>Promociones</a>
+  <a href="#" id="b-act" onclick="event.preventDefault();bhActualizar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Actualizar</a>
+  <a href="#" id="b-com" onclick="event.preventDefault();bhCompartir()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</a>
 </nav>
+<script src="comun/qrgen.js"></script><script src="comun/compartir-app.js?v=1"></script>
 <script src="../referidos/comun.js?v5"></script>
 <script>
 const $=id=>document.getElementById(id), esc=REF.esc;
@@ -154,7 +157,7 @@ function pintar(){ try{ D3.armar(); }catch(e){}
   RU.pintar(P.map(([g,p])=>{ const es=!!(ESP[g.id]&&norm(p.nombre)==norm(PROMO[g.id]));
     return {id:g.id,neg:g.nombre,nom:p.nombre,foto:p.foto||"",emo:emo(p.cat),pr:es?precio(ESP[g.id]):precio(p.precio),antes:es?precio(p.precio):"",href:enlace(g.id,p.nombre)}; }));
   $("promos").style.display=$("pro").style.display=P.length?"":"none"; $("b-pro").style.display=P.length?"":"none";
-  $("bar").style.setProperty("--nb",P.length?2:1);
+  $("bar").style.setProperty("--nb",P.length?4:3);
 }
 /* Ruleta de promociones: N fotos en un aro que gira; solo transform/opacity por cuadro. Si hay menos de 7 nodos, se repiten las promos para llenar el aro. */
 const RU=(()=>{ const RED=matchMedia("(prefers-reduced-motion: reduce)"), PASO=0.44, R=330, PX=150;
