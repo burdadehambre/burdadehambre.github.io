@@ -77,7 +77,7 @@ h1{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:
 <div id="negs"><p class="mini">Cargando negocios…</p></div>
 <p class="pie">Burda de hambre</p>
 </div>
-<script src="../referidos/comun.js?v5"></script>
+<script src="../referidos/comun.js?v6"></script>
 <script>
 const e=REF.esc, OCULTAR_MOTO_NEGOCIO=false /* 2026-12-25 23:43: el negocio vuelve a manejar SUS motorizados (true = ocultarlos otra vez) */, P=[["","Menú clientes",null],["panel/","Panel de control","clipboard"],["caja/","Caja","receipt"],["cocina/","Cocina","cook"],["tv/","Cocina TV","📺"],["motorizado/","Motorizado","moto"]].filter(p=>!(OCULTAR_MOTO_NEGOCIO&&p[0]=="motorizado/"));
 function ico(k,logo){ if(k===null) return logo?`<img class="lg" src="${e(logo)}" alt="">`:'<span class="em">🍽️</span>'; if(k=="📺") return '<span class="em">📺</span>'; if(k=="moto") return `<img src="ico-delivery.webp" alt="">`; return `<img src="comun/i3d/${k}.png" alt="">`; }

@@ -10,7 +10,8 @@ REF.desc=function(r){var p=r?REF.pct(r.precio_normal,r.precio_codigo):0;return p
    El cliente nunca ve ni escribe un código. */
 REF.BASE="https://burdadehambre.github.io/";
 REF.lista=[];REF.codigo="";
-REF.enlace=function(cod){return REF.BASE+"r/?c="+encodeURIComponent(cod);};
+REF.PORTADA="3"; /* subir al cambiar r/portada.png: WhatsApp ve un enlace nuevo y muestra la portada nueva al instante */
+REF.enlace=function(cod){return REF.BASE+"r/?c="+encodeURIComponent(cod)+"&p="+REF.PORTADA;};
 REF.menu=function(cod,id){return REF.enlace(cod,id);};
 REF.cargar=function(){if(REF._p)return REF._p;REF._p=REF.rpc("mt_catalogo",{}).catch(function(){return [];}).then(function(cat){var ids=[];(Array.isArray(cat)?cat:[]).forEach(function(n){ids.push({id:n.id,logo:n.logo||"",color:n.color||""});});
   return Promise.all(ids.map(function(n){return REF.rpc("ref_info",{p_empresa:n.id}).then(function(r){return r&&r.ok?{id:n.id,logo:n.logo,color:n.color,empresa:r.empresa,combo:r.combo,precio_normal:r.precio_normal,precio_codigo:r.precio_codigo}:null;}).catch(function(){return null;});}));

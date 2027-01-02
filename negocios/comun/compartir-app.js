@@ -4,7 +4,7 @@
 var $=function(i){return document.getElementById(i);};
 var ENL="",TXT="";
 function enlace(){ var REF=(function(){ try{ var c=String(localStorage.getItem("lc_ref")||"").toUpperCase().replace(/[^A-Z0-9]/g,""); return c.length>=4&&c.length<=12?c:""; }catch(e){ return ""; } })();
-ENL="https://burdadehambre.github.io/r/"+(REF?"?c="+REF:"");
+ENL="https://burdadehambre.github.io/r/?"+(REF?"c="+REF+"&":"")+"p=3";
 TXT="🍔 ¿Tienes hambre? Descarga la app Burda de hambre y pide comida rica a domicilio: "+ENL;
 }
 var st=document.createElement("style"); st.textContent="#ap-v{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}"+

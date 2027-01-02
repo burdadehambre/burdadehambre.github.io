@@ -1191,7 +1191,7 @@ const P=new URLSearchParams(location.search); if(P.get("caja")=="1"||P.get("kios
 const BASE=location.origin+location.pathname.replace(/[^/]*$/,"");
 /* 2027-01-02: se comparte la app Burda de hambre; si el cliente entró por un referido, el enlace es el de ese referido. */
 const REF_COMP=(()=>{ try{ const c=String(localStorage.getItem("lc_ref")||"").toUpperCase().replace(/[^A-Z0-9]/g,""); return c.length>=4&&c.length<=12?c:""; }catch(e){ return ""; } })();
-const ENL="https://burdadehambre.github.io/r/"+(REF_COMP?"?c="+REF_COMP:"");
+const ENL="https://burdadehambre.github.io/r/?"+(REF_COMP?"c="+REF_COMP+"&":"")+"p=3";
 const st=document.createElement("style"); st.textContent=`#ap-bar{position:absolute;top:10px;right:10px;z-index:40;display:flex;gap:6px}
 #ap-bar button{border:0;border-radius:999px;padding:7px 10px;font:inherit;font-size:.8rem;font-weight:700;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(4px)}
 #ap-v{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -1236,7 +1236,7 @@ $$("ap-sh").onclick=async()=>{
 };
 })();
 </script>
-<script src="../referidos/comun.js?v5"></script><script src="referido.js?v4"></script>
+<script src="../referidos/comun.js?v6"></script><script src="referido.js?v4"></script>
 
 <script>/* 2026-12-26: botón «← Vitrina» (vuelve a la vitrina general; conserva ?app=1 y ?ref=). No en caja/kiosco/mesa. */
 (function(){
