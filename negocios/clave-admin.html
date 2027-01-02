@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0c"><title>Crear mi clave · Control</title>
+<style>
+body{margin:0;min-height:100vh;background:#0b0b0c;color:#ece6da;font-family:Montserrat,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+form{width:100%;max-width:360px}h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:2rem;margin:0 0 4px;color:#e6cf9a}
+p{margin:0 0 14px;color:rgba(236,230,218,.62);font-size:.88rem}label{display:block;font-size:.8rem;margin:10px 0 4px}
+input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid rgba(201,164,92,.4);background:#15151a;color:#fff;font-size:1rem}
+button{width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:#c9a45c;color:#111;font-weight:600;font-size:1rem}
+#m{min-height:1.2em;margin-top:10px;font-size:.88rem;color:#e6cf9a}
+</style></head>
+<body>
+<form id="f"><h2>Crea tu clave</h2><p id="q">Burda de hambre · Control</p>
+<label>Nueva clave (mínimo 6 caracteres)</label><input id="c1" type="password" autocomplete="new-password" required minlength="6">
+<label>Repite la clave</label><input id="c2" type="password" autocomplete="new-password" required minlength="6">
+<button>Guardar mi clave</button><div id="m"></div></form>
+<script src="comun/admin-entrar.js?v1"></script>
+<script>
+const $=id=>document.getElementById(id), h=new URLSearchParams(location.hash.slice(1)), u=new URLSearchParams(location.search);
+const vuelve=(u.get("vuelve")||"").startsWith("https://burdadehambre.github.io/")?u.get("vuelve"):"pantallas.html";
+if(h.get("access_token")){ const s=ADM.deToken({access_token:h.get("access_token"),refresh_token:h.get("refresh_token"),expires_in:+h.get("expires_in")||3600});
+  try{ s.email=JSON.parse(atob(h.get("access_token").split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).email||""; }catch(e){}
+  ADM.guarda(s); history.replaceState(null,"",location.pathname+location.search); }
+const s=ADM.lee();
+if(h.get("error_description")) $("m").textContent="El enlace venció o ya se usó. Pide otro desde «Crear u olvidé mi clave».";
+else if(!s) $("m").textContent="Abre esta página desde el enlace del correo.";
+else $("q").textContent="Para "+(s.email||"tu correo");
+$("f").onsubmit=e=>{ e.preventDefault(); if($("c1").value!==$("c2").value){ $("m").textContent="Las claves no coinciden"; return; }
+  $("m").textContent="Guardando…";
+  ADM.token().then(t=>{ if(!t) throw new Error("El enlace venció. Pide otro."); return ADM.auth("user",{password:$("c1").value},t,"PUT"); })
+   .then(()=>{ $("m").textContent="✅ Clave guardada. Entrando…"; setTimeout(()=>location.href=vuelve,900); })
+   .catch(x=>$("m").textContent=x.message); };
+</script>
+</body></html>

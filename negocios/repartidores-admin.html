@@ -8,7 +8,7 @@ img.doc{max-width:48%;border-radius:8px;margin:6px 1% 0 0}
 table.t{width:100%;border-collapse:collapse;font-size:.9rem}table.t td,table.t th{padding:6px 4px;border-bottom:1px solid #3a2214;text-align:left}table.t .n{text-align:right;white-space:nowrap}.ojo{color:#ffb74d;font-weight:800}</style></head>
 <body><div class="w">
 <h1>🛵 Repartidores</h1>
-<form class="card" id="login"><label>Clave de administrador</label><input id="clave" type="password" required><button class="btn">Entrar</button><div class="err" id="err"></div></form>
+<form class="card" id="login" style="display:none"><label>Clave de administrador</label><input id="clave" type="password" required><button class="btn">Entrar</button><div class="err" id="err"></div></form>
 <div id="panel" style="display:none">
   <div class="grid"><div class="k"><small>Conectados ahora</small><b id="ncon">0</b></div><div class="k"><small>Por aprobar</small><b id="npen">0</b></div>
    <div class="k big"><small>Total a pagar a repartidores</small><b id="tot">$0</b></div></div>
@@ -23,6 +23,7 @@ table.t{width:100%;border-collapse:collapse;font-size:.9rem}table.t td,table.t t
   <h2>Entregas sin pagar</h2><p class="mini">Arriba las que tienen reclamo del cliente. Pon un descuento si hubo falla.</p><div id="ents"></div>
 </div></div>
 <script src="repartidor/sb.js?v1"></script>
+<script src="comun/admin-entrar.js?v1"></script>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let T=sessionStorage.getItem("adm_t")||"";
@@ -64,6 +65,6 @@ function pintar(r){
  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const m=prompt("¿Cuánto descontar? (máximo $"+b.dataset.m+")","");if(m==null)return;const n=prompt("Motivo del descuento","")||"";acc({p_accion:"descuento",p_entrega:+b.dataset.d,p_monto:Number(String(m).replace(",","."))||0,p_nota:n});});
  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>REF.rpc("rep_admin_fotos",{p_token:T,p_id:+b.dataset.f}).then(f=>{if(f&&f.ok)$("f"+b.dataset.f).innerHTML=`<img class="doc" src="${f.cedula}" alt="Cédula"><img class="doc" src="${f.licencia}" alt="Licencia">`;}));
 }
-if(T)cargar().catch(()=>{sessionStorage.removeItem("adm_t");});
+ADM.puerta(()=>ADM.token().then(t=>{T=t;return cargar();}).catch(x=>alert(x.message))); setInterval(()=>ADM.token().then(t=>{if(t)T=t;}),240000);
 setInterval(()=>{if(T&&$("panel").style.display=="block"&&!document.hidden)cargar().catch(()=>{});},30000);
 </script></body></html>

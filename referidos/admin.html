@@ -9,7 +9,7 @@
   <label>Repite la clave</label><input id="n2" type="password" required>
   <button class="btn">Crear mi clave</button><div class="err" id="err2"></div>
 </form>
-<form class="card" id="login">
+<form class="card" id="login" style="display:none">
   <label>Clave de administrador</label><input id="clave" type="password" required>
   <button class="btn">Entrar</button><div class="err" id="err"></div>
 </form>
@@ -38,6 +38,7 @@
 </div>
 </div>
 <script src="comun.js?v3"></script>
+<script src="../negocios/comun/admin-entrar.js?v1"></script>
 <script>
 const $=id=>document.getElementById(id); let K="",T=0;
 function cargar(){ return REF.rpc("ref_admin",{p_token:K}).then(r=>{
@@ -73,10 +74,9 @@ function cargar(){ return REF.rpc("ref_admin",{p_token:K}).then(r=>{
 }).catch(()=>{}); }
 $("login").onsubmit=e=>{ e.preventDefault(); $("err").textContent=""; K=$("clave").value.trim();
   cargar().then(()=>{ if($("panel").style.display=="block"){ try{localStorage.setItem("ref_adm",K)}catch(_){} clearInterval(T); T=setInterval(cargar,60000); } }); };
-$("salir").onclick=()=>{ try{localStorage.removeItem("ref_adm")}catch(_){} clearInterval(T); K=""; $("panel").style.display="none"; $("login").style.display="block"; };
+$("salir").onclick=()=>{ try{localStorage.removeItem("ref_adm")}catch(_){} clearInterval(T); ADM.salir(); };
 $("crear").onsubmit=e=>{ e.preventDefault(); $("err2").textContent=""; if($("n1").value!==$("n2").value){ $("err2").textContent="Las claves no coinciden"; return; }
   REF.rpc("ref_admin_crear",{p_nueva:$("n1").value}).then(r=>{ if(!r.ok){ $("err2").textContent=r.error; return; } K=$("n1").value; try{localStorage.setItem("ref_adm",K)}catch(_){} $("crear").style.display="none"; cargar().then(()=>{ T=setInterval(cargar,60000); }); }); };
-REF.rpc("ref_admin_estado",{}).then(r=>{ if(r&&r.ok&&!r.tiene_clave){ $("crear").style.display="block"; $("login").style.display="none"; } }).catch(()=>{});
-try{ const k=localStorage.getItem("ref_adm"); if(k){ K=k; cargar().then(()=>{ T=setInterval(cargar,60000); }); } }catch(_){}
+ADM.puerta(()=>ADM.token().then(t=>{ K=t; return cargar(); }).then(()=>{ T=setInterval(()=>ADM.token().then(t=>{ if(t) K=t; return cargar(); }),60000); }));
 </script>
 </body></html>

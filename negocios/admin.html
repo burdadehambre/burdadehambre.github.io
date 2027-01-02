@@ -3,7 +3,7 @@
 <title>Negocios · Control</title><link rel="stylesheet" href="../referidos/estilo.css?v2"></head>
 <body><div class="w">
 <h1>🏢 Negocios</h1>
-<form class="card" id="login"><label>Clave de administrador (la misma de la red de afiliados)</label><input id="clave" type="password" required>
+<form class="card" id="login" style="display:none"><label>Clave de administrador (la misma de la red de afiliados)</label><input id="clave" type="password" required>
   <button class="btn">Entrar</button><div class="err" id="err"></div></form>
 <div id="panel" style="display:none">
   <div class="grid"><div class="k"><small>Negocios activos</small><b id="nact"></b></div><div class="k"><small>Pendientes</small><b id="npen"></b></div>
@@ -18,6 +18,7 @@
   <a class="btn sec" href="../referidos/admin.html">Ir a la red de afiliados (combos y pagos)</a>
 </div></div>
 <script src="../referidos/comun.js?v1"></script>
+<script src="comun/admin-entrar.js?v1"></script>
 <script>
 const $=id=>document.getElementById(id), esc=REF.esc; let T=sessionStorage.getItem("mt_adm")||"";
 function cargar(){ return REF.rpc("mt_admin",{p_token:T}).then(r=>{ if(!r||!r.ok) throw new Error((r&&r.error)||"Error"); pintar(r); }); }
@@ -47,5 +48,5 @@ function banEnviar(d){ $("banm").textContent="Guardando…"; return fetch(REF.UR
 $("bang").onclick=()=>{ const f=$("banf").files[0]; if(!f) return banEnviar({url:($("banv").querySelector("img")||{}).src||""});
   if(f.size>4000000){ $("banm").textContent="⚠️ Pesa más de 4 MB"; return; } const rd=new FileReader(); rd.onload=()=>banEnviar({archivo:rd.result}); rd.readAsDataURL(f); };
 $("banq").onclick=()=>{ if(confirm("¿Quitar el banner?")) banEnviar({quitar:1}); };
-if(T) cargar().catch(()=>{ T=""; sessionStorage.removeItem("mt_adm"); });
+ADM.puerta(()=>ADM.token().then(t=>{ T=t; return cargar(); }).catch(x=>alert(x.message))); setInterval(()=>ADM.token().then(t=>{if(t)T=t;}),240000);
 </script></body></html>

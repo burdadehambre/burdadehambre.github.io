@@ -85,4 +85,5 @@ REF.rpc("mt_catalogo",{}).then(l=>{ l=Array.isArray(l)?l:[];
   document.getElementById("negs").innerHTML=l.length?l.map(n=>`<div class="h">${n.logo?`<img class="lg" src="${e(n.logo)}" alt="">`:`<span class="ini">${e((n.nombre||"?")[0])}</span>`}<b>${e(n.nombre)}</b> <span class="mini">(${e(n.id)})</span></div>
   <div class="g">${P.map(p=>`<a class="t" href="${p[0]}?n=${encodeURIComponent(n.id)}"><span class="i">${ico(p[2],n.logo)}</span>${p[1]}</a>`).join("")}</div>`).join(""):'<p class="mini">Todavía no hay negocios activos.</p>';
 }).catch(()=>{ document.getElementById("negs").innerHTML='<p class="mini">Sin conexión. Recarga la página.</p>'; });
-</script></body></html>
+</script><script src="comun/admin-entrar.js?v1"></script><script>ADM.puerta(function(){});</script>
+</body></html>
