@@ -135,7 +135,7 @@ function cats(){ const m={}; N.forEach(g=>{ const v={}; disp(g).forEach(p=>{ con
   return Object.values(m).sort((a,b)=>b.n-a.n||a.c.localeCompare(b.c)); }
 const coincide=g=>{ const t=norm(TXT); if(t&&!norm(g.nombre+" "+disp(g).map(p=>p.nombre+" "+p.cat).join(" ")).includes(t)) return false; if(CAT&&!disp(g).some(p=>norm(p.cat)==CAT)) return false; return true; };
 // 2027-01-01: tarifa fija de la plataforma (misma que LC.TARIFA.cli en config.js; esta página no carga config.js). Los negocios ya no la configuran.
-const TARIFA_CLI=0.55;
+let TARIFA_CLI=0.55; try{ REF.rpc("mt_tarifa_bdh",{}).then(t=>{ if(t&&t.cli&&t.cli[0]>=0){ TARIFA_CLI=+t.cli[0]; if(typeof pintar=="function") pintar(); } }).catch(()=>{}); }catch(e){}
 function envio(g){ const t=TG; if(t) return "🛵 Delivery desde "+d2(t.base); return INFO[g.id]&&INFO[g.id].local?"🛵 Delivery desde "+d2(TARIFA_CLI)+"/km":""; }
 const d2=x=>"$"+Number(x).toFixed(2).replace(".",",");
 let TG=null;

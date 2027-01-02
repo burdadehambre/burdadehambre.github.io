@@ -42,6 +42,8 @@
   // se ignora ajustes.km_moto. Por km por calle: los primeros kmBase km a [0], el resto a [1]. Sin mínimo y sin tope.
   //   cli  = lo que paga el cliente por el delivery · moto = lo que gana el motorizado
   window.LC.TARIFA = { kmBase: 2, cli: [0.55, 0.40], moto: [0.45, 0.30] };
+  // La cambia el dueño en Mi administración (mt.config tarifa_bdh); llega con mt_info.
+  try { var tf = info && info.tarifa; if (tf && tf.cli && tf.moto && tf.cli.length == 2 && tf.moto.length == 2) window.LC.TARIFA = { kmBase: Number(tf.kmBase) || 0, cli: [Number(tf.cli[0]), Number(tf.cli[1])], moto: [Number(tf.moto[0]), Number(tf.moto[1])] }; } catch (e) {}
   window.LC.tarifa = function (km, quien) {
     var T = window.LC.TARIFA, t = T[quien === "moto" ? "moto" : "cli"], k = Math.max(0, Number(km) || 0);
     return Math.round((Math.min(k, T.kmBase) * t[0] + Math.max(0, k - T.kmBase) * t[1]) * 100) / 100;
