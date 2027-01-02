@@ -19,7 +19,7 @@ function qrCanvas(){ var q=qrcode(0,"H"); q.addData(ENL); q.make(); var n=q.getM
   x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.fillStyle="#111";
   for(var r=0;r<n;r++) for(var k=0;k<n;k++) if(q.isDark(r,k)) x.fillRect((k+m)*es,(r+m)*es,es,es);
   x.fillStyle="#8e1b12"; x.font="bold 46px sans-serif"; x.textAlign="center"; x.fillText("Burda de hambre",W/2,W+60); x.fillStyle="#444"; x.font="30px sans-serif"; x.fillText("Escanea y pide desde tu teléfono",W/2,W+110);
-  return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=W*0.24, p=(W-s)/2; x.fillStyle="#fff"; x.beginPath(); x.arc(W/2,W/2,s/2+10,0,7); x.fill(); x.drawImage(im,p,p,s,s); ok(c); }; im.onerror=function(){ ok(c); }; im.src="logo-b.svg?v3"; }); }
+  return new Promise(function(ok){ var im=new Image(); im.onload=function(){ var s=W*0.24, p=(W-s)/2; x.fillStyle="#fff"; x.beginPath(); x.arc(W/2,W/2,s/2+10,0,7); x.fill(); x.drawImage(im,p,p,s,s); ok(c); }; im.onerror=function(){ ok(c); }; im.src="logo-b.png"; }); }
 window.bhActualizar=function(){ try{ caches&&caches.keys().then(function(k){ k.forEach(function(n){ caches.delete(n); }); }); }catch(e){}
   var u=new URL(location.href); u.searchParams.set("v",Date.now()); location.replace(u.toString()); };
 window.bhCompartir=function(){ enlace();
