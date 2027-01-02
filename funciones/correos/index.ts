@@ -22,6 +22,7 @@ Deno.serve(async (req) => {
     const pass = (Deno.env.get('GMAIL_APP_PASSWORD') || '').replace(/\s+/g, '');
     if (!pass) return Response.json({ ok: false, error: 'Falta GMAIL_APP_PASSWORD' });
     const tr = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: DE, pass } });
+    if (new URL(req.url).searchParams.get('probar')) { await tr.verify(); return Response.json({ ok: true, smtp: 'ok' }); }
     const filas = await sql`update mt.correos c set estado = 'enviando' where c.id in (
         select id from mt.correos where estado = 'pendiente' order by id limit 10 for update skip locked)
       returning c.id, c.negocio, c.para, c.asunto, c.texto, c.html,
