@@ -3,8 +3,8 @@
 <meta name="description" content="Descarga la app Burda de hambre y pide en tus negocios favoritos.">
 <meta property="og:title" content="Burda de hambre">
 <meta property="og:description" content="Descarga la app y pide comida rica a domicilio.">
-<meta property="og:image" content="https://burdadehambre.github.io/negocios/icono-512.png">
-<meta property="og:type" content="website"><meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://burdadehambre.github.io/r/portada.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#140b06">
 <link rel="icon" href="../negocios/icono-192.png">
 <style>body{margin:0;min-height:100vh;background:#140b06;color:#fff7ea;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
@@ -15,7 +15,7 @@ a.s{color:#ffd23f;font-weight:700}small{display:block;opacity:.7;margin-top:14px
 <p id="t">Abriendo…</p>
 <div id="pasos"><a class="b" id="bajar" href="#">📲 Descargar la app</a>
 <small>Cuando termine la descarga, toca el archivo y luego <b>Instalar</b>. Si el teléfono pregunta, permite instalar apps de esta fuente.</small>
-<p style="margin-top:18px"><a class="s" id="web" href="../negocios/general.html">Prefiero ver el menú en la web</a></p></div>
+</div>
 </div>
 <script>
 /* Enlace de cada afiliado: /r/?c=CODIGO (v2, 2026-12-27).
@@ -31,7 +31,7 @@ a.s{color:#ffd23f;font-weight:700}small{display:block;opacity:.7;margin-top:14px
   // Siempre la vitrina general; el referido ya está en lc_ref (mismo origen), así que no viaja en la dirección.
   // Solo si el teléfono no deja guardar, va en ?ref= (general.html lo guarda y lo quita de la barra al instante).
   var web="../negocios/general.html"+(c&&!ok?"?ref="+encodeURIComponent(c):"");
-  document.getElementById("web").href=web;
+  
   try{ history.replaceState(null,"",location.pathname); }catch(e){}
   var android=/Android/i.test(navigator.userAgent);
   if(!android){ location.replace(web); return; }
