@@ -60,7 +60,11 @@ function ventana(){
   if($("nt-si")) $("nt-si").onclick=()=>{
     $("nt-si").textContent="⏳ Espera…";
     if(NUEVA){ try{ A.pedirNotif(); }catch(x){ cerrar(); } return; }   // la app responde con LCNOTI.resultado()
-    try{ Promise.resolve(Notification.requestPermission()).then(r=>LCNOTI.resultado(r=="granted"?"ok":"no")); }catch(x){ cerrar(); }
+    // 2027-01-02: en Chrome de Android el permiso a veces no aparece (aviso silencioso) y antes la ventana se repetía igual, parecía que el botón no hacía nada.
+    registrarSW();
+    let r0; try{ r0=Notification.requestPermission(r=>{ if(!r0||typeof r0.then!="function") LCNOTI.resultado(r=="granted"?"ok":r=="denied"?"no":"nada"); }); }catch(x){ r0=null; }
+    if(r0&&typeof r0.then=="function") r0.then(r=>LCNOTI.resultado(r=="granted"?"ok":r=="denied"?"no":"nada")).catch(()=>LCNOTI.resultado("nada"));
+    else if(!r0) setTimeout(()=>LCNOTI.resultado(Notification.permission=="granted"?"ok":"nada"),1500);
   };
 }
 function listo(){
@@ -70,6 +74,13 @@ function listo(){
   v.innerHTML=`<div class="c"><div class="ic">✅</div><h3>¡Listo! Te avisaremos</h3><p>${silencio?"⚠️ Tu teléfono está en <b>silencio o vibración</b>. Súbele el volumen para oír el aviso.":"Deja el <b>volumen alto</b> para oír el aviso."}</p><button class="b" id="nt-ok">👍 Entendido</button></div>`;
   document.body.appendChild(v); $("nt-ok").onclick=cerrar; v.onclick=ev=>{ if(ev.target===v) cerrar(); };
   if(typeof SG!="undefined"&&SG) seguirEnApp(SG);
+}
+// El navegador no mostró la pregunta (Chrome la esconde con una campanita 🔕 en la barra de arriba)
+function sinVentana(){
+  cerrar(); const v=document.createElement("div"); v.id="nt-v";
+  v.innerHTML=`<div class="c"><div class="ic">🔔</div><h3>Falta un paso</h3><p>Tu navegador no mostró el permiso. Actívalo así:</p><ol><li>Toca el <b>candado 🔒</b>, <b>ⓘ</b> o la <b>campanita 🔕</b> junto a la dirección de arriba.</li><li>Entra en <b>Permisos</b> o <b>Notificaciones</b>.</li><li>Elige <b>Permitir</b> y vuelve aquí.</li></ol><button class="b" id="nt-re">🔄 Ya lo activé</button><button class="b x" id="nt-no">Ahora no</button></div>`;
+  document.body.appendChild(v); $("nt-no").onclick=cerrar; v.onclick=ev=>{ if(ev.target===v) cerrar(); };
+  $("nt-re").onclick=()=>{ if(permiso()=="ok") listo(); else ventana(); };
 }
 // Franja pequeña bajo el seguimiento mientras el aviso no esté activo
 function pintarBarra(){
@@ -100,7 +111,7 @@ window.LCNOTI={
     if(!k) return;
     if(document.hidden) notificarWeb(SG,k);
   },
-  resultado(r){ if(r=="ok") listo(); else ventana(); },   // respuesta al pedir permiso
+  resultado(r){ if(r=="ok") return listo(); if(r=="nada") return sinVentana(); ventana(); },   // respuesta al pedir permiso
   volvio(){ const v=$("nt-v"); if(v&&permiso()=="ok") listo(); pintarBarra(); },   // al volver de Ajustes
   abrir: ventana
 };

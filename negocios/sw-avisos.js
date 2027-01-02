@@ -5,7 +5,7 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || "./";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ls => {
-    for (const c of ls) if (c.url.indexOf("/alochinito/") >= 0 && "focus" in c) return c.focus();
+    for (const c of ls) if (c.url.indexOf("/negocios/") >= 0 && "focus" in c) return c.focus();
     return self.clients.openWindow(url);
   }));
 });
