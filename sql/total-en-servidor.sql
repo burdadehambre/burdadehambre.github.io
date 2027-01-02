@@ -43,6 +43,30 @@ begin
   if enc is null then return new; end if;
   iT:=array_position(enc,'Tipo'); iP:=array_position(enc,'Pedido'); iTo:=array_position(enc,'Total'); iNo:=array_position(enc,'Nota'); iM:=array_position(enc,'Mesa');
   if iT is null or iP is null or iTo is null or iNo is null or coalesce(new.valores[iT],'')<>'pedido' then return new; end if;
+  -- solo pedidos recién creados: mt.guardar reescribe filas con insert (on conflict / hoja completa); no tocar pedidos viejos ni repetir
+  if coalesce(new.valores[array_position(enc,'Estado')],'')<>'nuevo' or coalesce(new.valores[iNo],'') like '%⚠️%'
+     or new.valores[array_position(enc,'ID')] !~ '^\d{13}$'
+     or (extract(epoch from now())*1000 - new.valores[array_position(enc,'ID')]::numeric) > 600000 then return new; end if;
+  -- si la fila ya existe (es una actualización por upsert), no se revisa otra vez
+  if exists(select 1 from mt.filas f where f.negocio=new.negocio and f.hoja='Pedidos' and f.fila=new.fila) then return new; end if;
+  -- límite: mismo teléfono, 3 pedidos en 10 min o 5 sin atender → se rechaza solo (no rompe nada)
+  declare tel text := regexp_replace(coalesce(new.valores[array_position(enc,'Teléfono')],''),'\D','','g'); iE int := array_position(enc,'Estado'); iI int := array_position(enc,'ID'); iR int := array_position(enc,'Respuesta'); n10 int; nAb int;
+  begin
+    if length(tel)>=7 then
+      select count(*) filter (where (f.valores[iI] ~ '^\d{13}$') and f.valores[iI]::numeric > new.valores[iI]::numeric - 600000),
+             count(*) filter (where f.valores[iE]='nuevo')
+        into n10, nAb
+        from mt.filas f where f.negocio=new.negocio and f.hoja='Pedidos' and f.fila>1 and f.valores[iT]='pedido'
+         and f.valores[iI]<>new.valores[iI] and regexp_replace(coalesce(f.valores[array_position(enc,'Teléfono')],''),'\D','','g')=tel
+         and f.valores[array_position(enc,'Fecha')]=new.valores[array_position(enc,'Fecha')];
+      if n10>=3 or nAb>=5 then
+        new.valores[iE] := 'rechazado';
+        if iR is not null then new.valores[iR] := 'Demasiados pedidos seguidos desde este teléfono. Espera unos minutos o escribe al negocio.'; end if;
+        new.valores[iNo] := left(coalesce(new.valores[iNo],'')||' · ⚠️ Rechazado por el sistema: pedidos repetidos',600);
+        return new;
+      end if;
+    end if;
+  end;
   begin
     e := mt.total_esperado(new.negocio,new.valores[iP],new.valores[iNo],coalesce(new.valores[iM],''));
   exception when others then return new;  -- nunca bloquear un pedido por un error de la revisión
