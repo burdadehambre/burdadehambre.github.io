@@ -13,10 +13,12 @@
     <label>Archivo (GIF, PNG, JPG o WEBP)</label><input id="banf" type="file" accept="image/gif,image/png,image/jpeg,image/webp">
     <label>Enlace al tocarlo (opcional)</label><input id="banl" placeholder="https://...">
     <div class="fila"><button class="btn" id="bang">Guardar banner</button><button class="btn sec" id="banq">Quitar</button></div><div id="banm" class="mini"></div></div>
-  <div class="card"><b>🛵 Tarifa del delivery (igual para todos los negocios)</b><p class="mini">Por km por calle. Los primeros km van a la primera tarifa y el resto a la segunda. Sin mínimo ni tope.</p>
-    <label>Km con la primera tarifa</label><input id="tf-kb" inputmode="decimal">
-    <div class="fila"><div style="flex:1"><label>Cliente paga ($/km) primeros</label><input id="tf-c1" inputmode="decimal"></div><div style="flex:1"><label>después</label><input id="tf-c2" inputmode="decimal"></div></div>
-    <div class="fila"><div style="flex:1"><label>Motorizado gana ($/km) primeros</label><input id="tf-m1" inputmode="decimal"></div><div style="flex:1"><label>después</label><input id="tf-m2" inputmode="decimal"></div></div>
+  <div class="card"><b>🛵 Tarifa del delivery (igual para todos los negocios)</b><p class="mini">Por km por calle. Hasta los km del mínimo se cobra el mínimo; a los km base vale el precio base (entre medio, proporcional); después, el precio por km extra. Sin tope.</p>
+    <div class="fila"><div style="flex:1"><label>Km del mínimo</label><input id="tf-ka" inputmode="decimal"></div><div style="flex:1"><label>Km base</label><input id="tf-kb" inputmode="decimal"></div></div>
+    <b class="mini">Cliente paga ($)</b>
+    <div class="fila"><div style="flex:1"><label>Mínimo</label><input id="tf-c1" inputmode="decimal"></div><div style="flex:1"><label>A los km base</label><input id="tf-c2" inputmode="decimal"></div><div style="flex:1"><label>Por km extra</label><input id="tf-c3" inputmode="decimal"></div></div>
+    <b class="mini">Motorizado gana ($)</b>
+    <div class="fila"><div style="flex:1"><label>Mínimo</label><input id="tf-m1" inputmode="decimal"></div><div style="flex:1"><label>A los km base</label><input id="tf-m2" inputmode="decimal"></div><div style="flex:1"><label>Por km extra</label><input id="tf-m3" inputmode="decimal"></div></div>
     <button class="btn" id="tf-g">Guardar tarifa</button><div id="tf-m" class="mini"></div></div>
   <div id="lista"></div>
   <a class="btn sec" href="general.html">Ver el menú Burda de hambre</a>
@@ -49,10 +51,10 @@ document.addEventListener("click",e=>{ const b=e.target.closest("[data-del]"); i
   REF.rpc("mt_admin_eliminar",{p_token:T,p_id:b.dataset.del,p_confirma:c.trim()}).then(x=>{ alert(x&&x.ok?"Negocio eliminado.":((x&&x.error)||"Error")); cargar(); }).catch(()=>{ alert("Error de conexión"); b.disabled=false; }); });
 function banVer(b){ const v=$("banv"); if(b&&b.url){ v.innerHTML=`<img src="${esc(b.url)}" style="width:100%;height:100%;object-fit:cover">`; $("banl").value=b.link||""; } else v.textContent="Sin banner"; }
 REF.rpc("mt_banner",{}).then(banVer).catch(()=>{});
-function tfVer(t){ if(!t||!t.cli) return; $("tf-kb").value=t.kmBase; $("tf-c1").value=t.cli[0]; $("tf-c2").value=t.cli[1]; $("tf-m1").value=t.moto[0]; $("tf-m2").value=t.moto[1]; }
+function tfVer(t){ if(!t||!t.cli||t.cli.min==null) return; $("tf-ka").value=t.kmMin; $("tf-kb").value=t.kmBase; $("tf-c1").value=t.cli.min; $("tf-c2").value=t.cli.base; $("tf-c3").value=t.cli.km; $("tf-m1").value=t.moto.min; $("tf-m2").value=t.moto.base; $("tf-m3").value=t.moto.km; }
 REF.rpc("mt_tarifa_bdh",{}).then(tfVer).catch(()=>{});
 $("tf-g").onclick=()=>{ const n=id=>+String($(id).value).replace(",","."); $("tf-m").textContent="Guardando…";
-  REF.rpc("mt_admin_tarifa",{p_token:T,p_km_base:n("tf-kb"),p_cli1:n("tf-c1"),p_cli2:n("tf-c2"),p_moto1:n("tf-m1"),p_moto2:n("tf-m2")})
+  REF.rpc("mt_admin_tarifa2",{p_token:T,p_km_min:n("tf-ka"),p_km_base:n("tf-kb"),p_cli_min:n("tf-c1"),p_cli_base:n("tf-c2"),p_cli_km:n("tf-c3"),p_moto_min:n("tf-m1"),p_moto_base:n("tf-m2"),p_moto_km:n("tf-m3")})
    .then(r=>{ $("tf-m").textContent=r&&r.ok?"✅ Guardada. Las tiendas la usan en menos de 1 minuto.":"⚠️ "+((r&&r.error)||"Error"); if(r&&r.ok) tfVer(r.tarifa); }).catch(()=>$("tf-m").textContent="Sin conexión"); };
 function banEnviar(d){ $("banm").textContent="Guardando…"; return fetch(REF.URL+"/functions/v1/mt/banner",{method:"POST",body:JSON.stringify(Object.assign({token:T,link:$("banl").value.trim()},d))}).then(r=>r.json()).then(r=>{ $("banm").textContent=r.ok?"✅ Listo":"⚠️ "+(r.error||"Error"); if(r.ok) banVer(r.banner); }).catch(()=>$("banm").textContent="Sin conexión"); }
 $("bang").onclick=()=>{ const f=$("banf").files[0]; if(!f) return banEnviar({url:($("banv").querySelector("img")||{}).src||""});

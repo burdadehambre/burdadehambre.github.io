@@ -41,12 +41,16 @@
   // 2027-01-01: tarifa de delivery FIJA de la plataforma (solo el dueño de Burda de hambre la cambia, aquí). Los negocios ya no la configuran;
   // se ignora ajustes.km_moto. Por km por calle: los primeros kmBase km a [0], el resto a [1]. Sin mínimo y sin tope.
   //   cli  = lo que paga el cliente por el delivery · moto = lo que gana el motorizado
-  window.LC.TARIFA = { kmBase: 2, cli: [0.55, 0.40], moto: [0.45, 0.30] };
+  // 2027-01-02: tarifa por tramos (David): hasta kmMin km se cobra el mínimo; a kmBase km vale "base" (entre medio, proporcional);
+  // después de kmBase, "km" por cada km extra, sin tope. cli = lo que paga el cliente · moto = lo que gana el motorizado.
   // La cambia el dueño en Mi administración (mt.config tarifa_bdh); llega con mt_info.
-  try { var tf = info && info.tarifa; if (tf && tf.cli && tf.moto && tf.cli.length == 2 && tf.moto.length == 2) window.LC.TARIFA = { kmBase: Number(tf.kmBase) || 0, cli: [Number(tf.cli[0]), Number(tf.cli[1])], moto: [Number(tf.moto[0]), Number(tf.moto[1])] }; } catch (e) {}
+  window.LC.TARIFA = { kmMin: 1, kmBase: 2, cli: { min: 0.60, base: 1.00, km: 0.50 }, moto: { min: 0.50, base: 0.80, km: 0.40 } };
+  try { var tf = info && info.tarifa; if (tf && tf.cli && tf.moto && tf.cli.min != null && tf.moto.min != null) window.LC.TARIFA = tf; } catch (e) {}
   window.LC.tarifa = function (km, quien) {
     var T = window.LC.TARIFA, t = T[quien === "moto" ? "moto" : "cli"], k = Math.max(0, Number(km) || 0);
-    return Math.round((Math.min(k, T.kmBase) * t[0] + Math.max(0, k - T.kmBase) * t[1]) * 100) / 100;
+    var a = Number(T.kmMin) || 0, b = Math.max(a, Number(T.kmBase) || 0), v;
+    if (k <= a) v = +t.min; else if (k <= b) v = +t.min + (b > a ? (+t.base - +t.min) * (k - a) / (b - a) : 0); else v = +t.base + (k - b) * +t.km;
+    return Math.round(v * 100) / 100;
   };
   window.LC.LOCAL = a.local || "";
   // Nombre del negocio en lugar de "Aló Chinito" en los textos de la pantalla.

@@ -90,7 +90,7 @@ function distancia(dir,env,o){
   const d=km(ORI,c), kmN=String(env||"").match(/\(([\d.]+)\s*km/), calle=(L&&kmN)?+kmN[1]:d*1.3, min=Math.max(3,Math.round(calle/25*60));
   // 2027-01-01: el motorizado gana por la tarifa fija de la plataforma (LC.TARIFA.moto, por tramos, sin tope), no lo que paga el cliente
   const T=window.LC&&LC.TARIFA; let pago=pagoMoto(calle, o&&o.Nota, env);
-  return `<div class="dist">📏 <b>${calle.toFixed(1)} km</b> ${L?"del local al cliente":"de ti al cliente"} por calle (aprox.) · ~${min} min en moto</div><div class="nota" style="font-size:1.15rem">💵 Tu servicio: <b>$${pago.toFixed(2)}</b>${BSPo(pago,o)} <small>(${calle.toFixed(1)} km${T?" · $"+T.moto[0].toFixed(2)+"/km los primeros "+T.kmBase+" km, luego $"+T.moto[1].toFixed(2)+"/km":""})</small></div>`;
+  return `<div class="dist">📏 <b>${calle.toFixed(1)} km</b> ${L?"del local al cliente":"de ti al cliente"} por calle (aprox.) · ~${min} min en moto</div><div class="nota" style="font-size:1.15rem">💵 Tu servicio: <b>$${pago.toFixed(2)}</b>${BSPo(pago,o)} <small>(${calle.toFixed(1)} km${T&&T.moto&&T.moto.min!=null?" · mínimo $"+(+T.moto.min).toFixed(2)+", $"+(+T.moto.base).toFixed(2)+" a "+T.kmBase+" km, luego $"+(+T.moto.km).toFixed(2)+"/km":""})</small></div>`;
 }
 
 function tarjeta(o){
